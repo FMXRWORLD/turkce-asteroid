@@ -31279,7 +31279,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.115', B=205, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.116', B=206, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -38787,6 +38787,23 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('s1src: '+e); } })();
+</script>
+<script id="sg-artwire-js">
+/*SG_ARTWIRE (b206): wires the player ship and the asteroids to the art files. Ship: rewrites Script 1 sgDrawShip so the vector polygon is skipped when SGART.ship() draws the ship file (engine flame, shield, charge ring and word labels stay). Asteroids are DOM elements, not canvas: makeSvg is wrapped to return an img of asteroid-small/medium/large when a real file exists. A file counts as real when SGASSETS.draw puts pixels on a test canvas (blank placeholders and /art game give none, so the built-in drawing runs). /art files hides parts that have no file yet. Needs no other module API. /artwire [reapply].*/
+(function(){ 'use strict'; try {
+ var R=window.SGART={ cut:[9000,20000], c:{}, err:'', res:'' };
+ function mode(){ try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/art/i.test(k)){ var v=localStorage.getItem(k); if(v==='game'||v==='files'||v==='auto') return v; } } }catch(e){} return 'auto'; }
+ function test(n){ var e=R.c[n], t=Date.now(); if(e&&t-e.t<(e.ok?5000:1500)) return e; e=R.c[n]=e||{ ok:false, cen:true, url:'' }; e.t=t; try{ var A=window.SGASSETS; if(!A||!A.draw) return e; var cv=document.createElement('canvas'); cv.width=cv.height=96; var g=cv.getContext('2d'); A.draw(g,n,48,48,32,32,0); var d=g.getImageData(0,0,96,96).data, x0=96, x1=-1; for(var i=3;i<d.length;i+=4){ if(d[i]>8){ var x=((i-3)/4)%96; if(x<x0) x0=x; if(x>x1) x1=x; } } e.ok=x1>=0; if(e.ok) e.cen=x0<44; }catch(x){ R.err=String(x); } return e; }
+ R.ship=function(ctx){ var e=test('ship'); if(!e.ok) return mode()==='files'; var w=34, h=30, x=2.5, y=0; window.SGASSETS.draw(ctx,'ship',e.cen?x:x-w/2,e.cen?y:y-h/2,w,h,0); return true; };
+ R.ast=function(w,h,col){ var n=w*h<R.cut[0]?'asteroid-small':w*h<R.cut[1]?'asteroid-medium':'asteroid-large', e=test(n); if(!e.ok) return mode()==='files'?'<span style="display:block;width:'+w+'px;height:'+h+'px"></span>':null; if(!e.url||Date.now()-(e.ut||0)>5000){ try{ var cv=document.createElement('canvas'); cv.width=cv.height=160; var g=cv.getContext('2d'); window.SGASSETS.draw(g,n,e.cen?80:0,e.cen?80:0,160,160,0); e.url=cv.toDataURL('image/png'); e.ut=Date.now(); }catch(x){ R.err=String(x); return null; } } return '<img src="'+e.url+'" draggable="false" style="width:'+w+'px;height:'+h+'px;object-fit:contain;display:block;filter:drop-shadow(0 0 7px '+col+')">'; };
+ function patch(){ var r='';
+  try{ if(typeof sgDrawShip==='function'&&!sgDrawShip.__art){ var src=sgDrawShip.toString(), re=/ctx\.beginPath\(\);\s*ctx\.moveTo\(16,0\);[^;]*;[^;]*;[^;]*;[^;]*;\s*ctx\.fill\(\);\s*ctx\.stroke\(\);/, ns=src.replace(re,function(m){ return 'if(!(window.SGART&&window.SGART.ship(ctx))){'+m+'}'; }); if(ns===src) r+='ship: pattern not found; '; else { var f=eval('('+ns+')'); f.__art=1; sgDrawShip=f; r+='ship ok; '; } } else r+='ship '+(typeof sgDrawShip)+'; '; }catch(e){ r+='ship fail '+e+'; '; }
+  try{ if(typeof makeSvg==='function'&&!makeSvg.__art){ var o=makeSvg, w=function(a,b,c){ var s=window.SGART&&window.SGART.ast(a,b,c); return s||o.apply(this,arguments); }; w.__art=1; makeSvg=w; r+='asteroids ok; '; } }catch(e){ r+='asteroids fail '+e+'; '; }
+  return r; }
+ function run(){ var E=window.SGENG, A=window.SGAPI; if(!E||!A||!A.run) return; var was=E.role; try{ E.role='admin'; R.res=String(A.run('('+patch.toString()+')()')); } finally{ E.role=was; } }
+ var n=0, tm=setInterval(function(){ try{ var A=window.SGAPI; if(!A||!A.get||typeof A.get('sgDrawShip')!=='function'||typeof A.get('makeSvg')!=='function'){ if(++n>120) clearInterval(tm); return; } clearInterval(tm); run(); setInterval(function(){ var f=A.get('sgDrawShip'); if(f&&!f.__art) run(); },4000); }catch(e){ clearInterval(tm); } },700);
+ var t2=setInterval(function(){ var E=window.SGENG; if(!E||!E.cmd) return; clearInterval(t2); E.cmd('artwire',{ h:'/artwire [reapply] : ship and asteroid art wiring status', admin:true, run:function(a){ if(String(Array.isArray(a)?a[0]:a)==='reapply') run(); var o=['ship','asteroid-small','asteroid-medium','asteroid-large'].map(function(k){ var e=test(k); return k+':'+(e.ok?'file'+(e.cen?'':'(topleft)'):'built-in'); }); return 'artwire '+(R.res||'pending')+' | mode '+mode()+' | '+o.join(' ')+(R.err?' | err '+R.err:''); } }); },900);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('artwire: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
