@@ -31279,7 +31279,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.116', B=206, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.117', B=207, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -38802,7 +38802,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   return r; }
  function run(){ var E=window.SGENG, A=window.SGAPI; if(!E||!A||!A.run) return; var was=E.role; try{ E.role='admin'; R.res=String(A.run('('+patch.toString()+')()')); } finally{ E.role=was; } }
  var n=0, tm=setInterval(function(){ try{ var A=window.SGAPI; if(!A||!A.get||typeof A.get('sgDrawShip')!=='function'||typeof A.get('makeSvg')!=='function'){ if(++n>120) clearInterval(tm); return; } clearInterval(tm); run(); setInterval(function(){ var f=A.get('sgDrawShip'); if(f&&!f.__art) run(); },4000); }catch(e){ clearInterval(tm); } },700);
- var t2=setInterval(function(){ var E=window.SGENG; if(!E||!E.cmd) return; clearInterval(t2); E.cmd('artwire',{ h:'/artwire [reapply] : ship and asteroid art wiring status', admin:true, run:function(a){ if(String(Array.isArray(a)?a[0]:a)==='reapply') run(); var o=['ship','asteroid-small','asteroid-medium','asteroid-large'].map(function(k){ var e=test(k); return k+':'+(e.ok?'file'+(e.cen?'':'(topleft)'):'built-in'); }); return 'artwire '+(R.res||'pending')+' | mode '+mode()+' | '+o.join(' ')+(R.err?' | err '+R.err:''); } }); },900);
+ var t2=setInterval(function(){ var E=window.SGENG; if(!E||!E.cmd) return; clearInterval(t2); E.cmd('artwire',{ h:'/artwire [reapply] : ship and asteroid art wiring status', admin:true, run:function(a){ var a0=String(Array.isArray(a)?a[0]:a); if(a0==='src'){ var sf=window.SGAPI.get('sgDrawShip'), st=sf?sf.toString():''; return sf?'live sgDrawShip len '+st.length+(sf.__art?' (patched)':'')+'\n'+st.slice(0,3000):'sgDrawShip not found'; } if(a0==='reapply') run(); var o=['ship','asteroid-small','asteroid-medium','asteroid-large'].map(function(k){ var e=test(k); return k+':'+(e.ok?'file'+(e.cen?'':'(topleft)'):'built-in'); }); return 'artwire '+(R.res||'pending')+' | mode '+mode()+' | '+o.join(' ')+(R.err?' | err '+R.err:''); } }); },900);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('artwire: '+e); } })();
 </script>
 <!--SG:APPEND-->
