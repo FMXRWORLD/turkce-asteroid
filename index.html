@@ -31279,7 +31279,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.114', B=204, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.115', B=205, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -38781,7 +38781,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
       if(w==='reload'){ X.T=''; return 'reloaded '+text().length+' chars'; }
       if(w==='more'){ var c=X.buf.slice(X.pos,X.pos+6000); X.pos+=6000; return c?c+(X.pos<X.buf.length?'\n-> /s1src more':''):'(end)'; }
       if(w==='list'){ var re=new RegExp(r||'.','i'), q=/function\s+([A-Za-z_$][\w$]*)\s*\(/g, o=[]; while((m=q.exec(t))){ if(re.test(m[1])){ var e=endOf(t,m.index); o.push(m[1]+' '+(e<0?'?':((e-m.index)/1024).toFixed(1)+'K')); } if(o.length>=100) break; } return o.length+' functions in '+Math.round(t.length/1024)+'K of scripts: '+o.join(' \u00b7 '); }
-      if(w==='fn'){ var nm=r.replace(/[^\w$]/g,''); m=new RegExp('function\\s+'+nm+'\\s*\\(').exec(t)||new RegExp('\\b'+nm+'\\s*=\\s*function\\s*\\(').exec(t); if(!m) return 'no function '+nm; var e2=endOf(t,m.index); X.buf=t.slice(m.index,e2<0?m.index+12000:e2); return out('// '+nm+' '+X.buf.length+' chars\n'); }
+      if(w==='fn'){ var pr=r.split(/\s+/), idx=pr[1]==null?0:(pr[1]==='last'?-1:+pr[1]); r=pr[0]; var nm=r.replace(/[^\w$]/g,''); m=new RegExp('function\\s+'+nm+'\\s*\\(').exec(t)||new RegExp('\\b'+nm+'\\s*=\\s*function\\s*\\(').exec(t); var rx=new RegExp('function\\s+'+nm+'\\s*\\(','g'), ms=[], mm; while((mm=rx.exec(t))) ms.push(mm); if(ms.length) m=ms[idx<0?ms.length-1:Math.min(idx,ms.length-1)]; if(!m) return 'no function '+nm; X.cnt=ms.length; var e2=endOf(t,m.index); X.buf=t.slice(m.index,e2<0?m.index+12000:e2); return out('// '+nm+' '+X.buf.length+' chars\n'); }
       if(w==='find'){ var rr=new RegExp(r,'g'), o2=[]; while((m=rr.exec(t))){ o2.push('@'+m.index+': '+t.slice(Math.max(0,m.index-60),m.index+160).replace(/\s+/g,' ')); if(o2.length>=15||m[0].length===0) break; } X.buf=o2.join('\n'); return o2.length?out('// '+o2.length+' matches\n'):'no match'; }
       return '/s1src list [regex] | fn <name> | find <regex> | more | reload';
     } });
