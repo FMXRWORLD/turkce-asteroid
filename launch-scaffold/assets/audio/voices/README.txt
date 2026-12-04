@@ -1,1 +1,0 @@
-Donated recordings go here ONLY with consent. Prefer the private Supabase bucket named contributions.

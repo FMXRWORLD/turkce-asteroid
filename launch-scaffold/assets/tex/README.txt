@@ -1,1 +1,0 @@
-JPG or WEBP textures and scans. Keep each under 300 KB.
