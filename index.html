@@ -31279,7 +31279,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.112', B=202, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.113', B=203, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -38755,6 +38755,18 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     E.cmd('contribute',{ h:'/contribute sql : prints the Supabase tables for voice/art/photo contributions', run:function(){ return sql; } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('launch2: '+e); } })();
+</script>
+<script id="sg-modsrc-js">
+/*SG_MODSRC (b203): /modsrc list <text> lists modules (id, size, retired); /modsrc <id-part> [start] prints a module's source 6000 characters at a time, with the next command to run. Monolith only: in split mode the pack modules are not separate script tags.*/
+(function(){ 'use strict'; try {
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('modsrc',{ h:'/modsrc list <text> | /modsrc <id-part> [start] : read a module source', run:function(a){ var s=(Array.isArray(a)?a.join(' '):String(a||'')).trim().split(/\s+/), all=[].slice.call(document.querySelectorAll('script[id]'));
+      if(s[0]==='list'){ var q=(s[1]||'').toLowerCase(); var r=all.filter(function(x){ return x.id.toLowerCase().indexOf(q)>=0; }).map(function(x){ return x.id.replace(/^sg-|-js$/g,'')+' '+(x.textContent.length/1024).toFixed(1)+'K'+(x.type==='text/plain'?' (retired)':''); }); return r.length+' modules: '+r.slice(0,80).join(' \u00b7 '); }
+      var q2=(s[0]||'').toLowerCase(); var m=all.filter(function(x){ var i=x.id.toLowerCase(); return i===q2||i==='sg-'+q2+'-js'; })[0]||all.filter(function(x){ return x.id.toLowerCase().indexOf(q2)>=0; })[0];
+      if(!m) return 'no module matching '+q2+' (try /modsrc list <text>)';
+      var t=m.textContent, st=parseInt(s[1],10)||0, n=6000; return '// '+m.id+' chars '+st+'-'+Math.min(t.length,st+n)+' of '+t.length+(st+n<t.length?'  -> next: /modsrc '+s[0]+' '+(st+n):'')+'\n'+t.slice(st,st+n); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('modsrc: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
