@@ -31279,7 +31279,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.113', B=203, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.114', B=204, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -38767,6 +38767,26 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
       var t=m.textContent, st=parseInt(s[1],10)||0, n=6000; return '// '+m.id+' chars '+st+'-'+Math.min(t.length,st+n)+' of '+t.length+(st+n<t.length?'  -> next: /modsrc '+s[0]+' '+(st+n):'')+'\n'+t.slice(st,st+n); } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('modsrc: '+e); } })();
+</script>
+<script id="sg-s1src-js">
+/*SG_S1SRC (b204): reads the big inline scripts that are not sg- modules (Script 1 and engine) straight from the live page so their draw code can be pasted back. /s1src list [regex] | fn <name> | find <regex> | more | reload. Output 6000 chars at a time; more prints the next chunk.*/
+(function(){ 'use strict'; try {
+  var X=window.SGS1SRC={ T:'', buf:'', pos:0 };
+  function text(){ if(X.T) return X.T; var o=[]; Array.prototype.forEach.call(document.scripts,function(s,i){ if(s.src||/^sg-/.test(s.id||'')||/text\/plain/.test(s.type||'')) return; var c=s.textContent||''; if(c.length>20000) o.push('/*==S'+i+'==*/\n'+c); }); X.T=o.join('\n'); return X.T; }
+  function endOf(t,i){ var b=t.indexOf('{',i); if(b<0) return -1; var d=0,q=0,n=t.length; for(var k=b;k<n&&k<b+90000;k++){ var ch=t[k]; if(q){ if(ch==='\\') k++; else if(ch===q) q=0; continue; } if(ch==='/'&&t[k+1]==='/'){ k=t.indexOf('\n',k); if(k<0) return -1; continue; } if(ch==='/'&&t[k+1]==='*'){ k=t.indexOf('*'+'/',k+2)+1; if(k<1) return -1; continue; } if(ch==='"'||ch==="'"||ch==='`'){ q=ch; continue; } if(ch==='{') d++; else if(ch==='}'){ d--; if(!d) return k+1; } } return -1; }
+  function out(head){ var c=X.buf.slice(0,6000); X.pos=6000; return head+c+(X.buf.length>6000?'\n-> /s1src more':''); }
+  var tries=0,reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('s1src',{ h:'read Script 1: /s1src list [regex] | fn <name> | find <regex> | more | reload', admin:true, run:function(a){ var s=(Array.isArray(a)?a.join(' '):String(a||'')).trim(), i=s.indexOf(' '), w=i<0?s:s.slice(0,i), r=i<0?'':s.slice(i+1).trim(), t=text(), m;
+      if(!t) return 'no big inline scripts found';
+      if(w==='reload'){ X.T=''; return 'reloaded '+text().length+' chars'; }
+      if(w==='more'){ var c=X.buf.slice(X.pos,X.pos+6000); X.pos+=6000; return c?c+(X.pos<X.buf.length?'\n-> /s1src more':''):'(end)'; }
+      if(w==='list'){ var re=new RegExp(r||'.','i'), q=/function\s+([A-Za-z_$][\w$]*)\s*\(/g, o=[]; while((m=q.exec(t))){ if(re.test(m[1])){ var e=endOf(t,m.index); o.push(m[1]+' '+(e<0?'?':((e-m.index)/1024).toFixed(1)+'K')); } if(o.length>=100) break; } return o.length+' functions in '+Math.round(t.length/1024)+'K of scripts: '+o.join(' \u00b7 '); }
+      if(w==='fn'){ var nm=r.replace(/[^\w$]/g,''); m=new RegExp('function\\s+'+nm+'\\s*\\(').exec(t)||new RegExp('\\b'+nm+'\\s*=\\s*function\\s*\\(').exec(t); if(!m) return 'no function '+nm; var e2=endOf(t,m.index); X.buf=t.slice(m.index,e2<0?m.index+12000:e2); return out('// '+nm+' '+X.buf.length+' chars\n'); }
+      if(w==='find'){ var rr=new RegExp(r,'g'), o2=[]; while((m=rr.exec(t))){ o2.push('@'+m.index+': '+t.slice(Math.max(0,m.index-60),m.index+160).replace(/\s+/g,' ')); if(o2.length>=15||m[0].length===0) break; } X.buf=o2.join('\n'); return o2.length?out('// '+o2.length+' matches\n'):'no match'; }
+      return '/s1src list [regex] | fn <name> | find <regex> | more | reload';
+    } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('s1src: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
