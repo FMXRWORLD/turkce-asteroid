@@ -1,0 +1,9 @@
+HOW TO EDIT THE GAME (no coding needed)
+
+1. TEXT: open a file in content/ with any text editor. Change only the words between quotes.
+2. ART: save an SVG into assets/svg/, then add its path in content/assets.json.
+3. BADGES AND TITLES: edit content/badges.json.
+4. Always keep commas between items and quotes around text.
+5. Check your file at jsonlint.com before uploading.
+6. In the game run /assets to see which pictures were found.
+7. If something breaks, delete your last change. The old file is still in the git history.

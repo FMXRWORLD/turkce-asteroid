@@ -1,0 +1,24 @@
+{
+ "_help": "name: path inside assets/. Files containing the line SG-BLANK are ignored. Switch in the game: /art game | files | auto",
+ "assets": {
+  "ship": "svg/ship.svg",
+  "ship-thrust": "svg/ship-thrust.svg",
+  "station-greetings": "svg/station-greetings.svg",
+  "station-classic": "svg/station-classic.svg",
+  "asteroid-small": "svg/asteroid-small.svg",
+  "asteroid-medium": "svg/asteroid-medium.svg",
+  "asteroid-large": "svg/asteroid-large.svg",
+  "city-bubble": "svg/city-bubble.svg",
+  "city-dome": "svg/city-dome.svg",
+  "city-ground": "svg/city-ground.svg",
+  "turret": "svg/turret.svg",
+  "guard-ship": "svg/guard-ship.svg",
+  "alien-scout": "svg/alien-scout.svg",
+  "alien-warship": "svg/alien-warship.svg",
+  "comet-head": "svg/comet-head.svg",
+  "npc-trader": "svg/npc-trader.svg",
+  "coin": "svg/coin.svg",
+  "heart": "svg/heart.svg",
+  "logo": "svg/logo.svg"
+ }
+}
