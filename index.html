@@ -31279,7 +31279,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.117', B=207, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.120', B=210, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -38804,6 +38804,91 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
  var n=0, tm=setInterval(function(){ try{ var A=window.SGAPI; if(!A||!A.get||typeof A.get('sgDrawShip')!=='function'||typeof A.get('makeSvg')!=='function'){ if(++n>120) clearInterval(tm); return; } clearInterval(tm); run(); setInterval(function(){ var f=A.get('sgDrawShip'); if(f&&!f.__art) run(); },4000); }catch(e){ clearInterval(tm); } },700);
  var t2=setInterval(function(){ var E=window.SGENG; if(!E||!E.cmd) return; clearInterval(t2); E.cmd('artwire',{ h:'/artwire [reapply] : ship and asteroid art wiring status', admin:true, run:function(a){ var a0=String(Array.isArray(a)?a[0]:a); if(a0==='src'){ var sf=window.SGAPI.get('sgDrawShip'), st=sf?sf.toString():''; return sf?'live sgDrawShip len '+st.length+(sf.__art?' (patched)':'')+'\n'+st.slice(0,3000):'sgDrawShip not found'; } if(a0==='reapply') run(); var o=['ship','asteroid-small','asteroid-medium','asteroid-large'].map(function(k){ var e=test(k); return k+':'+(e.ok?'file'+(e.cen?'':'(topleft)'):'built-in'); }); return 'artwire '+(R.res||'pending')+' | mode '+mode()+' | '+o.join(' ')+(R.err?' | err '+R.err:''); } }); },900);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('artwire: '+e); } })();
+</script>
+<script id="sg-bglayers-js">
+/*SG_BGLAYERS (b208): per-system art layers with parallax, read from content/backgrounds.json. Keys = system id, or "*" for every system; value = list of layers { file, mode: fixed|tile|orbit|drift, depth (0 = far, never moves; 1 = moves with the world; above 1 = closer than the world), size (world units wide), alpha, blend, front (draw over the world), x, y (0..1 of the world), count, speed, radius, spin, squash, face, alt }. Files load from assets/. Back layers draw at order 3.5, front layers at 90. /parallax [reload|on|off|sample|test <file> [mode] [depth] [size]|clear].*/
+(function(){ 'use strict'; try {
+  var B=window.SGBG={ on:true, cfg:null, img:{}, err:'', draws:0, test:{} };
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var SAMPLE='{\n "*": [ { "file":"tex/stars-far.jpg", "mode":"tile", "depth":0.1, "size":1024, "alpha":0.5 } ],\n "greetings": [\n  { "file":"svg/bg-orbit-1.svg", "mode":"orbit", "depth":0.8, "size":220, "radius":520, "count":3, "speed":0.05, "spin":0.1, "alt":true },\n  { "file":"svg/drift-ship-1.svg", "mode":"drift", "depth":0.5, "size":70, "count":6, "speed":20, "alpha":0.7 },\n  { "file":"svg/logo.svg", "mode":"fixed", "depth":0.3, "x":0.5, "y":0.3, "size":400 },\n  { "file":"tex/dust.png", "mode":"tile", "depth":1.4, "size":512, "alpha":0.25, "front":true }\n ]\n}';
+  B.load=function(){ return fetch('content/backgrounds.json?t='+Date.now(),{ cache:'no-store' }).then(function(r){ if(!r.ok) throw new Error('backgrounds.json HTTP '+r.status); return r.json(); }).then(function(j){ B.cfg=j; B.err=''; }).catch(function(e){ B.cfg=B.cfg||{}; B.err=String(e); }); };
+  B.im=function(f){ var o=B.img[f]; if(!o){ o=B.img[f]={ ok:false, bad:false, i:new Image() }; o.i.onload=function(){ o.ok=true; }; o.i.onerror=function(){ o.bad=true; }; o.i.src=/^(https?:|\/|data:)/.test(f)?f:'assets/'+f; } return o; };
+  B.layers=function(id){ var c=B.cfg||{}; return (c['*']||[]).concat(c[id]||[],B.test[id]||[]).slice(0,16); };
+  function rnd(i,k){ var x=Math.sin(i*127.1+k*311.7)*43758.5453; return x-Math.floor(x); }
+  function asp(o){ return (o.i.naturalHeight||1)/(o.i.naturalWidth||1); }
+  function put(c,S,o,L,wx,wy,sz,rot,flip){ var d=L.depth==null?1:+L.depth, ccx=S.cx+S.VW/2, ccy=S.cy+S.VH/2, x=ccx+(wx-ccx)*d, y=ccy+(wy-ccy)*d, w=sz, h=sz*asp(o), m=Math.max(w,h); if(x<S.cx-m||x>S.cx+S.VW+m||y<S.cy-m||y>S.cy+S.VH+m) return; c.save(); c.translate(x,y); if(rot) c.rotate(rot); if(flip) c.scale(-1,1); c.drawImage(o.i,-w/2,-h/2,w,h); c.restore(); B.draws++; }
+  function one(c,S,L,t){ if(!L||!L.file) return; var o=B.im(L.file); if(!o.ok) return; var sz=Math.max(8,+L.size||256), n=Math.max(1,Math.min(24,(L.count|0)||1)), sp=+L.speed||0, ax=(L.x==null?0.5:+L.x)*S.W, ay=(L.y==null?0.5:+L.y)*S.H, d=L.depth==null?1:+L.depth, i;
+    c.globalAlpha=L.alpha==null?1:+L.alpha; c.globalCompositeOperation=L.blend||'source-over';
+    if(L.mode==='tile'){ sz=Math.max(128,sz); var th=sz*asp(o); if(th<48) return; var lx=S.cx*(1-d)+t*sp, ly=S.cy*(1-d)+t*(+L.speedY||0), x0=lx+Math.floor((S.cx-lx)/sz)*sz, y0=ly+Math.floor((S.cy-ly)/th)*th; for(var x=x0;x<S.cx+S.VW;x+=sz) for(var y=y0;y<S.cy+S.VH;y+=th){ c.drawImage(o.i,x,y,sz+0.5,th+0.5); B.draws++; } }
+    else if(L.mode==='orbit'){ var R=+L.radius||400; for(i=0;i<n;i++){ var a=t*(sp||0.05)*(L.alt&&i%2?-1:1)+i*6.283/n; put(c,S,o,L,ax+Math.cos(a)*R,ay+Math.sin(a)*R*(L.squash==null?1:+L.squash),sz,(+L.spin||0)*t+(L.face?a+1.571:0)); } }
+    else if(L.mode==='drift'){ var span=S.W+sz*4; for(i=0;i<n;i++){ var dir=rnd(i,1)<0.5?-1:1, v=(sp||20)*(0.6+0.8*rnd(i,2)), u=((rnd(i,3)*span+t*v)%span+span)%span; put(c,S,o,L,dir>0?u-sz*2:S.W+sz*2-u,(0.08+0.84*rnd(i,4))*S.H+Math.sin(t*0.5+i)*6,sz*(0.7+0.6*rnd(i,5)),0,dir<0); } }
+    else put(c,S,o,L,ax,ay,sz,(+L.spin||0)*t); }
+  function pass(front){ return function(c){ try{ if(!B.on||!B.cfg) return; var S=g('S'), I=g('INT'); if(!S||!S.sys||S.state!=='play'||(I&&I.id)) return; var Ls=B.layers(S.sys.id), t=S.t||0; if(!Ls.length) return; c.save(); try{ Ls.forEach(function(L){ if(!!(L&&L.front)===front) one(c,S,L,t); }); } finally{ c.restore(); } }catch(e){ B.err=String(e); } }; }
+  B.load();
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.draw||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.draw('bglayers',pass(false),{ always:false, order:3.5 }); E.draw('fglayers',pass(true),{ always:false, order:90 });
+    E.cmd('parallax',{ h:'/parallax [reload|on|off|sample|test <file> [mode] [depth] [size]|clear] : per-system art layers with parallax (content/backgrounds.json)', run:function(a){ var w=Array.isArray(a)?a:String(a||'').split(/\s+/).filter(Boolean), S=g('S'), id=S&&S.sys&&S.sys.id;
+      if(w[0]==='reload'){ B.load(); return 'reloading content/backgrounds.json, run /parallax in 2 s'; }
+      if(w[0]==='on'||w[0]==='off'){ B.on=w[0]==='on'; return 'art layers '+w[0]; }
+      if(w[0]==='sample') return SAMPLE;
+      if(w[0]==='test'&&w[1]&&id){ (B.test[id]=B.test[id]||[]).push({ file:w[1], mode:w[2]||'fixed', depth:w[3]==null?0.5:+w[3], size:+w[4]||400, count:w[2]==='drift'?6:w[2]==='orbit'?3:1 }); return 'test layer added to '+id+' (not saved): '+w[1]; }
+      if(w[0]==='clear'){ B.test={}; return 'test layers cleared'; }
+      var Ls=id?B.layers(id):[]; return 'art layers '+(B.on?'on':'off')+' \u00b7 sys '+(id||'?')+' \u00b7 '+Ls.length+' layers'+(B.err?' \u00b7 '+B.err:'')+Ls.map(function(L,i){ var o=B.img[L.file]; return '\n  '+i+' '+(L.front?'FRONT ':'')+(L.mode||'fixed')+' '+L.file+' depth '+(L.depth==null?1:L.depth)+' size '+(L.size||256)+' -> '+(o?(o.ok?'loaded '+o.i.naturalWidth+'x'+o.i.naturalHeight:o.bad?'MISSING':'loading'):'not requested yet'); }).join('')+'\n  systems in file: '+(Object.keys(B.cfg||{}).join(', ')||'none'); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('bglayers: '+e); } })();
+</script>
+<script id="sg-uifind-js">
+/*SG_UIFIND (b209): find where an on-screen element comes from. /uifind <text> lists the elements showing that text (CSS path, box, visibility), the scripts that mention their id or class, and the scripts whose code contains the text (for labels painted on the canvas). /uifind hide <css selector> hides an element on this device (saved); /uifind hidden lists the hides; /uifind show removes them all.*/
+(function(){ 'use strict'; try {
+  var U=window.SGUIFIND={ hide:[], last:[] }, KEY='sg_uihide';
+  try{ U.hide=JSON.parse(localStorage.getItem(KEY)||'[]')||[]; }catch(e){}
+  U.css=function(save){ var s=document.getElementById('sg-uihide-css'); if(!s){ s=document.createElement('style'); s.id='sg-uihide-css'; document.head.appendChild(s); } s.textContent=U.hide.map(function(q){ return q+'{display:none!important}'; }).join('\n'); if(save){ try{ localStorage.setItem(KEY,JSON.stringify(U.hide)); }catch(e){} } };
+  function cls(n){ return (typeof n.className==='string'?n.className:'').trim().split(/\s+/).filter(Boolean); }
+  function nm(s,si){ return s.id?s.id.replace(/^sg-|-js$/g,''):'script#'+si; }
+  U.sel=function(el){ var p=[], n=el; for(var i=0;n&&n.nodeType===1&&i<4;i++,n=n.parentElement){ if(n.id){ p.unshift('#'+n.id); break; } var c=cls(n).slice(0,2); p.unshift(n.tagName.toLowerCase()+(c.length?'.'+c.join('.'):'')); } return p.join(' > '); };
+  U.refs=function(el){ var keys=[], n=el; for(var i=0;n&&n.nodeType===1&&i<3;i++,n=n.parentElement){ if(n.id) keys.push(n.id); cls(n).forEach(function(c){ if(c.length>3) keys.push(c); }); } keys=keys.slice(0,4); var out=[]; Array.prototype.forEach.call(document.scripts,function(sc,si){ if(sc.id==='sg-uifind-js') return; var t=sc.textContent||''; keys.forEach(function(k){ var at=t.indexOf(k); if(at>=0&&out.length<8) out.push(nm(sc,si)+'@'+at+'('+k+')'); }); }); return out; };
+  U.find=function(ql){ var hits=[], all=document.body.getElementsByTagName('*'); for(var i=0;i<all.length&&hits.length<10;i++){ var el=all[i]; if(/^(SCRIPT|STYLE)$/.test(el.tagName)||(el.closest&&el.closest('#sg-doc'))) continue; var own=''; for(var c=el.firstChild;c;c=c.nextSibling){ if(c.nodeType===3) own+=c.nodeValue; } own=(own+' '+(el.title||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.getAttribute('placeholder')||'')).toLowerCase(); if(own.indexOf(ql)<0||own.indexOf('/uifind')>=0) continue; hits.push(el); } U.last=hits; return hits; };
+  if(U.hide.length) U.css(false);
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('uifind',{ h:'/uifind <text> | hide <css selector> | hidden | show : find which element and which module shows a piece of UI', admin:true, run:function(a){ var w=Array.isArray(a)?a:String(a||'').split(/\s+/).filter(Boolean);
+      if(w[0]==='hide'&&w[1]){ var q=w.slice(1).join(' '), n=0; try{ n=document.querySelectorAll(q).length; }catch(e){ return 'not a valid selector: '+q; } if(U.hide.indexOf(q)<0) U.hide.push(q); U.css(true); return 'hidden on this device: '+q+' ('+n+' on the page now) \u00b7 /uifind show to undo'; }
+      if(w[0]==='show'){ U.hide=[]; U.css(true); return 'all hides removed'; }
+      if(w[0]==='hidden') return U.hide.length?U.hide.join('\n'):'nothing hidden';
+      if(!w.length) return 'usage: /uifind <a word you can see on that piece of UI>';
+      var qq=w.join(' '), ql=qq.toLowerCase(), H=U.find(ql), L=['uifind "'+qq+'": '+H.length+' element(s) on the page'];
+      H.forEach(function(el,i){ var r=el.getBoundingClientRect(), cs=getComputedStyle(el); L.push(i+' '+U.sel(el)+' | "'+(el.textContent||'').trim().slice(0,50)+'" | at '+Math.round(r.left)+','+Math.round(r.top)+' size '+Math.round(r.width)+'x'+Math.round(r.height)+' '+cs.display+'/'+cs.visibility+'/op'+cs.opacity+' | refs '+(U.refs(el).join(' ')||'none')); });
+      var sc=[]; Array.prototype.forEach.call(document.scripts,function(s,si){ if(s.id==='sg-uifind-js'||sc.length>=8) return; var at=(s.textContent||'').toLowerCase().indexOf(ql); if(at>=0) sc.push(nm(s,si)+'@'+at); });
+      L.push('in code: '+(sc.join(' ')||'none')); L.push('read a module: /modsrc <name> <offset>  \u00b7  Script 1: /s1src find <text>');
+      return L.join('\n'); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('uifind: '+e); } })();
+</script>
+<script id="sg-sndfiles-js">
+/*SG_SNDFILES (b210): optional sound files, the audio twin of the art switch. content/sounds.json maps a sound name to a file under assets/ (empty = keep the game's built-in sound). SGSFX.play(name, vol, loop) returns true when a file handled the sound, so a caller can skip its built-in one; SGSFX.stop() ends the looping track. Mode game | files | auto, saved on the device. /soundfiles [game|files|auto|reload|play <name>|stop|vol <0-1>|scaffold].*/
+(function(){ 'use strict'; try {
+  var F=window.SGSFX={ map:null, buf:{}, err:'', played:0, vol:1, mode:'auto', cur:null }, KEY='sg_sndfiles_mode';
+  try{ F.mode=localStorage.getItem(KEY)||'auto'; }catch(e){}
+  var G={ ui:['click','open','close','toast','error','success'], ship:['thrust','shoot','beam','charge','shield-on','shield-hit','ship-hit','ship-explode','dock','undock','land','boost','warp'], world:['asteroid-hit','asteroid-break','rock-break','comet-pass','comet-impact','city-hit','city-saved','turret-fire','alarm','gate-open'], learn:['word-catch','word-correct','word-wrong','combo','level-up','badge','heart','coin'], music:['music-menu','music-default','music-greetings','music-plasma','music-ice','music-nebula','music-ask'], amb:['amb-space','amb-atmosphere','amb-station','amb-city'] };
+  F.names=function(){ var o=[]; Object.keys(G).forEach(function(k){ G[k].forEach(function(n){ o.push([k,n]); }); }); return o; };
+  F.get=function(n){ var f=F.map&&F.map[n]; if(!f||typeof f!=='string') return null; var o=F.buf[n]; if(!o||o.f!==f){ o=F.buf[n]={ f:f, ok:false, bad:false, a:new Audio() }; o.a.preload='auto'; o.a.addEventListener('canplaythrough',function(){ o.ok=true; }); o.a.addEventListener('error',function(){ o.bad=true; }); o.a.src=/^(https?:|\/|data:)/.test(f)?f:'assets/'+f; } return o; };
+  F.load=function(){ return fetch('content/sounds.json?t='+Date.now(),{ cache:'no-store' }).then(function(r){ if(!r.ok) throw new Error('sounds.json HTTP '+r.status); return r.json(); }).then(function(j){ F.map=j; F.err=''; Object.keys(j).forEach(function(n){ if(n.charAt(0)!=='_') F.get(n); }); }).catch(function(e){ F.map=F.map||{}; F.err=String(e); }); };
+  F.has=function(n){ if(F.mode==='game') return false; var o=F.get(n); return !!(o&&o.ok); };
+  F.stop=function(){ if(F.cur){ try{ F.cur.pause(); }catch(e){} F.cur=null; } };
+  F.play=function(n,vol,loop){ try{ if(!F.has(n)) return F.mode==='files'; var o=F.buf[n], a=loop?o.a:o.a.cloneNode(); a.volume=Math.max(0,Math.min(1,(vol==null?1:vol)*F.vol)); a.loop=!!loop; if(loop){ F.stop(); a.currentTime=0; F.cur=a; } var p=a.play(); if(p&&p.catch) p.catch(function(){}); F.played++; return true; }catch(e){ F.err=String(e); return false; } };
+  F.scaffold=function(){ var j={ _readme:'Sound files for the game. Put each file in assets/audio/<group>/ and write its path next to the name, for example "shoot": "audio/ship/shoot.mp3". Leave a name empty to keep the game\'s built-in sound. mp3, ogg or wav. Groups: ui, ship, world, learn, music, amb, voices. This file goes in content/sounds.json.', _suggested:{} }; F.names().forEach(function(p){ j._suggested[p[1]]='audio/'+p[0]+'/'+p[1]+'.mp3'; j[p[1]]=(F.map&&typeof F.map[p[1]]==='string'&&F.map[p[1]])||''; }); var b=new Blob([JSON.stringify(j,null,1)],{ type:'application/json' }), u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download='sounds.json'; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); URL.revokeObjectURL(u); },4000); return F.names().length; };
+  F.load();
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('soundfiles',{ h:'/soundfiles [game|files|auto|reload|play <name>|stop|vol <0-1>|scaffold] : replace game sounds with your own files (content/sounds.json)', run:function(a){ var w=Array.isArray(a)?a:String(a||'').split(/\s+/).filter(Boolean), x=w[0];
+      if(x==='game'||x==='files'||x==='auto'){ F.mode=x; try{ localStorage.setItem(KEY,x); }catch(e){} return 'sound mode '+x; }
+      if(x==='reload'){ F.load(); return 'reloading content/sounds.json, run /soundfiles in 2 s'; }
+      if(x==='play'&&w[1]) return F.play(w[1])?'playing '+w[1]:'no loaded file for '+w[1];
+      if(x==='stop'){ F.stop(); return 'stopped'; }
+      if(x==='vol'){ F.vol=Math.max(0,Math.min(1,parseFloat(w[1])||0)); return 'file volume '+F.vol; }
+      if(x==='scaffold') return 'downloading sounds.json with '+F.scaffold()+' sound names \u2192 put it in content/';
+      var m=F.map||{}, set=[], ok=[], bad=[]; Object.keys(m).forEach(function(n){ if(n.charAt(0)==='_'||!m[n]) return; set.push(n); var o=F.buf[n]; if(o&&o.ok) ok.push(n); else if(o&&o.bad) bad.push(n+' ('+m[n]+')'); });
+      return 'sound files \u00b7 mode '+F.mode+' \u00b7 '+F.names().length+' names \u00b7 '+set.length+' set \u00b7 '+ok.length+' loaded'+(ok.length?' ['+ok.join(', ')+']':'')+(bad.length?' \u00b7 MISSING '+bad.join(', '):'')+' \u00b7 played '+F.played+(F.err?' \u00b7 '+F.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('sndfiles: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
