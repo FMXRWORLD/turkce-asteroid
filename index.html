@@ -31279,7 +31279,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.120', B=210, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.122', B=212, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -38889,6 +38889,42 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
       return 'sound files \u00b7 mode '+F.mode+' \u00b7 '+F.names().length+' names \u00b7 '+set.length+' set \u00b7 '+ok.length+' loaded'+(ok.length?' ['+ok.join(', ')+']':'')+(bad.length?' \u00b7 MISSING '+bad.join(', '):'')+' \u00b7 played '+F.played+(F.err?' \u00b7 '+F.err:''); } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('sndfiles: '+e); } })();
+</script>
+<script id="sg-uiat-js">
+/*SG_UIAT (b211): lists what is on screen in a region BY GEOMETRY, so it also sees elements with pointer-events:none and elements hidden underneath another one. /uiat [top|bottom|<x> <y>] [in <seconds>] | out. Rows: path | own text | rect | position z | refs (modules whose code names the id or class). 'in N' captures N seconds later (close the console and keep playing), then /uiat out prints it. Skips the Doctor overlay.*/
+(function(){ 'use strict'; try {
+  var U=window.SGUIAT={ out:'' }, TX=null;
+  function texts(){ if(!TX){ TX=[]; var sc=document.scripts; for(var i=0;i<sc.length;i++){ var s=sc[i]; if(s.id==='sg-uiat-js') continue; var m=/^sg-(.+)-js$/.exec(s.id||''); TX.push([m?m[1]:(s.id||('script#'+i)), s.textContent||'']); } } return TX; }
+  function path(el){ var out=[], n=el, i=0; while(n&&n.nodeType===1&&n!==document.body&&i<3){ if(n.id){ out.unshift('#'+n.id); break; } var c=(typeof n.className==='string'?n.className:'').trim().split(/\s+/).filter(Boolean).slice(0,2).join('.'); out.unshift(n.tagName.toLowerCase()+(c?'.'+c:'')); n=n.parentElement; i++; } return out.join(' > '); }
+  function own(el){ var t=''; for(var i=0;i<el.childNodes.length;i++){ var n=el.childNodes[i]; if(n.nodeType===3) t+=n.nodeValue; } return t.replace(/\s+/g,' ').trim(); }
+  function refs(el){ var tok=[]; if(el.id) tok.push(el.id); var cl=(typeof el.className==='string'?el.className:'').split(/\s+/).filter(function(c){ return c.length>3; }); cl.sort(function(p,q){ return (/-|^sg/.test(q)?1:0)-(/-|^sg/.test(p)?1:0); }); cl.forEach(function(c){ if(tok.length<3) tok.push(c); }); if(!tok.length) return ''; var T=texts(), out=[]; for(var i=0;i<T.length&&out.length<4;i++){ for(var j=0;j<tok.length;j++){ if(T[i][1].indexOf(tok[j])>=0){ out.push(T[i][0]+'('+tok[j]+')'); break; } } } return out.join(' '); }
+  U.scan=function(test,max){ var all=document.body.getElementsByTagName('*'), doc=document.getElementById('sg-doc'), rows=[], vw=innerWidth, vh=innerHeight;
+    for(var i=0;i<all.length;i++){ var el=all[i], tg=el.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='BR') continue; if(doc&&doc.contains(el)) continue;
+      var r=el.getBoundingClientRect(); if(r.width<4||r.height<4) continue; if(r.right<0||r.bottom<0||r.left>vw||r.top>vh) continue; if(!test(r)) continue;
+      var cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0) continue;
+      var tx=own(el), pos=cs.position; if(!tx&&pos!=='fixed'&&pos!=='absolute'&&tg!=='CANVAS') continue;
+      rows.push({ el:el, r:r, tx:tx, pos:pos, z:cs.zIndex, pe:cs.pointerEvents }); }
+    rows.sort(function(a,b){ return (a.r.top-b.r.top)||(a.r.left-b.r.left); }); return rows.slice(0,max||36); };
+  U.fmt=function(rows,label){ var L=['uiat '+label+' \u00b7 '+rows.length+' element(s) \u00b7 screen '+innerWidth+'x'+innerHeight+' \u00b7 body.'+((document.body.className||'-').trim().split(/\s+/).join('.'))]; rows.forEach(function(o,i){ var r=o.r; L.push(i+' '+path(o.el)+' | "'+o.tx.slice(0,40)+'" | at '+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' | '+o.pos+' z'+o.z+(o.pe==='none'?' pe-none':'')+' | '+(refs(o.el)||'-')); }); L.push('read the module named in the last column: /modsrc <name>'); return L.join('\n'); };
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('uiat',{ h:'/uiat [top|bottom|<x> <y>] [in <seconds>] | out : what is on screen in a region (also things hidden under others)', run:function(a){ var s=(Array.isArray(a)?a.join(' '):typeof a==='string'?a:(a&&(a.args||a.arg||a.text||a.rest))||'').trim(), w=s?s.split(/\s+/):[]; if(w[0]==='out') return U.out||'nothing captured yet: /uiat top in 6';
+      var wi=w.indexOf('in'), delay=wi>=0?Math.max(1,Math.min(60,parseFloat(w[wi+1])||5)):0; if(wi>=0) w=w.slice(0,wi);
+      var vh=innerHeight, test, label, x=parseFloat(w[0]), y=parseFloat(w[1]);
+      if(w[0]==='bottom'){ test=function(r){ return r.bottom>vh-240&&r.height<=170; }; label='bottom 240px'; }
+      else if(isFinite(x)&&isFinite(y)){ test=function(r){ return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom; }; label='point '+x+','+y; }
+      else { test=function(r){ return r.top<150&&r.height<=110; }; label='top 150px'; }
+      var go=function(){ try{ U.out=U.fmt(U.scan(test,36),label); }catch(e){ U.out='uiat failed: '+e; } return U.out; };
+      if(delay){ setTimeout(go,delay*1000); return 'uiat: capturing '+label+' in '+delay+' s \u2192 close this, keep playing, then /uiat out'; }
+      return go(); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('uiat: '+e); } })();
+</script>
+<script id="sg-nvallfix-js">
+/*SG_NVALLFIX (b212): the news window's "HEPSINI OKU / READ ALL IN TURKISH" line (#sg-nw > .sg-nvall) is taken out of view by a style rule, so it cannot flicker in. The per-item speaker buttons (.sg-nvread) stay. The module that creates the line still runs until it is edited. Undo: retire this block.*/
+(function(){ 'use strict'; try {
+  var st=document.createElement('style'); st.id='sg-nvallfix-css'; st.textContent='#sg-nw .sg-nvall,.sg-nvall{display:none!important}'; (document.head||document.documentElement).appendChild(st);
+  window.SGNVALLFIX={ on:true };
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('nvallfix: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
