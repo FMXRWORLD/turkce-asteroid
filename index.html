@@ -31280,7 +31280,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.157', B=247, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.159', B=249, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -39480,6 +39480,35 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     ['comms','newsdesk'].forEach(function(n){ E.cmd(n,{ h:'/comms : one desk for news posts, challenges, release notes, banners and the live GM tab', admin:true, run:function(){ D.open(); return 'comms desk open'; } }); });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('commsdesk: '+e); } })();
+</script>
+<script id="sg-dupes-js">
+/*SG_DUPES (b248): your phone capture lists #sg-tr (the score box) dozens of times, in two sizes. Something keeps creating a new copy and never removes the old one. Every copy is a live DOM node with children, so memory grows until the phone browser dies (black screen, loading circle, back to the lock screen). The game's own code always reads the FIRST element with an id (getElementById), so the first copy is the real one and the rest are dead weight. Every second this removes the extra copies of the listed ids. It also records WHO creates a duplicate (a short stack) so the source can be fixed. /dupes reports, /dupes add <id> guards another id.*/
+(function(){ 'use strict'; try {
+  var X=window.SGDUPES={ ids:['sg-tr'], removed:0, made:0, stacks:[], err:'' };
+  function sweep(){ try{ X.ids.forEach(function(id){ var L=document.querySelectorAll('#'+id); for(var i=1;i<L.length;i++){ if(L[i].parentNode){ L[i].parentNode.removeChild(L[i]); X.removed++; } } }); }catch(e){ X.err=String(e); } }
+  setInterval(sweep,1000);
+  function note(kind){ try{ X.made++; var s=kind+': '+String(new Error().stack).split('\n').slice(3,7).map(function(l){ return l.trim().replace(/^at /,''); }).join(' < '); if(X.stacks.indexOf(s)<0&&X.stacks.length<5) X.stacks.push(s); }catch(e){} }
+  ['appendChild','insertBefore'].forEach(function(nm){ var o=Node.prototype[nm]; if(!o||o.__dupe) return; var w=function(n){ try{ if(n&&n.nodeType===1&&n.id&&X.ids.indexOf(n.id)>=0){ var f=document.getElementById(n.id); if(f&&f!==n) note(nm); } }catch(e){} return o.apply(this,arguments); }; w.__dupe=1; Node.prototype[nm]=w; });
+  var oc=Node.prototype.cloneNode; if(oc&&!oc.__dupe){ var wc=function(){ try{ if(this.nodeType===1&&this.id&&X.ids.indexOf(this.id)>=0) note('cloneNode'); }catch(e){} return oc.apply(this,arguments); }; wc.__dupe=1; Node.prototype.cloneNode=wc; }
+  function scan(){ var c={}; document.querySelectorAll('[id]').forEach(function(e){ c[e.id]=(c[e.id]||0)+1; }); return Object.keys(c).filter(function(k){ return c[k]>1; }).map(function(k){ return k+' x'+c[k]; }); }
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('dupes',{ h:'/dupes [add <id>] : duplicate DOM elements (memory leak guard)', run:function(a){ var x=Array.isArray(a)?a:String(a||'').split(/\s+/); if(x[0]==='add'&&/^[A-Za-z][\w-]*$/.test(x[1]||'')){ if(X.ids.indexOf(x[1])<0) X.ids.push(x[1]); return 'guarding '+X.ids.join(', '); } var d=scan(); return 'guarding '+X.ids.join(', ')+' \u00b7 removed '+X.removed+' \u00b7 duplicates created '+X.made+' \u00b7 duplicate ids now: '+(d.slice(0,12).join(', ')||'none')+(X.stacks.length?' \u00b7 made by: '+X.stacks.join(' || '):'')+(X.err?' \u00b7 err '+X.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('dupes: '+e); } })();
+</script>
+<script id="sg-gmquiet-js">
+/*SG_GMQUIET (b249): the GM table (gm_events) does not exist yet in your database, and the game asks for it every few seconds (6+ failed requests per minute in the Doctor), wasting battery and data on a phone. After one 404 on a READ of gm_events, reads are answered locally with an empty list for 10 minutes, then tried again. Writes (a GM sending something) are never touched, so a failed send still shows its real error. Once the table exists nothing changes. /gmquiet reports.*/
+(function(){ 'use strict'; try {
+  var of=window.fetch; if(!of||of.__gmq) return; var Q=window.SGGMQUIET={ dead:0, skipped:0, until:0 };
+  var w=function(input,init){ var url='', m='GET'; try{ url=typeof input==='string'?input:(input&&input.url)||''; m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase(); }catch(e){}
+    if(m!=='GET'||url.indexOf('/rest/v1/gm_events')<0) return of.apply(this,arguments);
+    if(Date.now()<Q.until){ Q.skipped++; return Promise.resolve(new Response('[]',{ status:200, headers:{ 'Content-Type':'application/json' } })); }
+    return of.apply(this,arguments).then(function(r){ if(r.status===404){ Q.dead++; Q.until=Date.now()+600000; } else Q.until=0; return r; }); };
+  w.__gmq=1; window.fetch=w;
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('gmquiet',{ h:'/gmquiet : gm_events polling guard', admin:true, run:function(){ return 'missing-table answers '+Q.dead+' \u00b7 requests skipped '+Q.skipped+(Q.until>Date.now()?' \u00b7 quiet for '+Math.round((Q.until-Date.now())/1000)+' s more':' \u00b7 not quiet now')+' \u00b7 create the table with /gm sql'; } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('gmquiet: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
