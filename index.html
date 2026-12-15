@@ -31280,7 +31280,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.152', B=242, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.154', B=244, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -39373,6 +39373,36 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     E.cmd('reportmail',{ h:'/reportmail : the e-mail function for support tickets and how to set it up | status', admin:true, run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x==='status') return 'tickets waiting on this device '+R.out.length+' \u00b7 sent '+R.sent+(R.err?' \u00b7 last error '+R.err:''); return STEPS+'\n\n'+FN; } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('reportsend: '+e); } })();
+</script>
+<script id="sg-intjwt-js">
+/*SG_INTJWT (b243): /integrity record failed with 401 + 42501. PostgREST answers 401 (not 403) when the request ran as the ANON role, so the write was sent with the public key and not the signed-in admin's token. Grants and policies were never the problem. This wraps fetch: any request to /rest/v1/settings or /rest/v1/admins gets the admin's own access token from SGACCT.hdr() (refreshed first if near expiry). /intjwt reports.*/
+(function(){ 'use strict'; try {
+  var J=window.SGINTJWT={ swapped:0, none:0, last:'', err:'' };
+  var of=window.fetch; if(!of||of.__intjwt) return;
+  var w=function(input,init){ var url=''; try{ url=typeof input==='string'?input:(input&&input.url)||''; }catch(e){}
+    if(!/\/rest\/v1\/(settings|admins)\b/.test(url)) return of.apply(this,arguments);
+    var self=this, args=arguments;
+    var go=function(){ try{ var A=window.SGACCT, h=A&&A.hdr&&A.hdr(), au=h&&h.Authorization; if(!au||!A.s||!A.s.at){ J.none++; return of.apply(self,args); } var base=(init&&init.headers)||(input&&input.headers&&typeof input.headers.forEach==='function'?input.headers:undefined); var hd=new Headers(base||{}); hd.set('Authorization',au); var ni=Object.assign({},init||{},{ headers:hd }); J.swapped++; var m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase(); var p=of.call(self,input,ni); if(m!=='GET'){ p.then(function(r){ J.last=m+' '+r.status+' '+url.replace(/^.*\/rest\/v1/,''); }); } return p; }catch(e){ J.err=String(e); return of.apply(self,args); } };
+    try{ var A0=window.SGACCT; if(A0&&A0.s&&A0.s.exp&&A0.s.exp-Date.now()<60000&&A0.refresh) return A0.refresh().then(go,go); }catch(e){}
+    return go(); };
+  w.__intjwt=1; window.fetch=w;
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('intjwt',{ h:'/intjwt : integrity/settings writes use the admin token', admin:true, run:function(){ var A=window.SGACCT; return 'signed in '+!!(A&&A.s&&A.s.at)+' · requests given the admin token '+J.swapped+' · sent without one '+J.none+(J.last?' · last write '+J.last:'')+(J.err?' · err '+J.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('intjwt: '+e); } })();
+</script>
+<script id="sg-consentfix-js">
+/*SG_CONSENTFIX (b244): the age/permissions welcome screen vanished in seconds. Same cause as the news window (see sg-newsfix2): the game's menu-rescue hides whatever covers the screen centre by setting inline display:none. This keeps the screen up until the player answers: while an element whose id contains 'consent' or 'agegate' is shown and unanswered, any inline display:none that is not ours is undone. A click on a button inside it counts as answering, after which it may close normally. /consentfix reports which elements it is guarding.*/
+(function(){ 'use strict'; try {
+  var F=window.SGCONSENTFIX={ guarded:{}, restored:0 };
+  var SEL='[id*="consent"],[id*="agegate"],[id*="age-gate"]';
+  function each(fn){ try{ document.querySelectorAll(SEL).forEach(function(el){ if(/^(SCRIPT|STYLE)$/.test(el.tagName)) return; if(el.parentElement&&el.parentElement.closest(SEL)) return; fn(el); }); }catch(e){} }
+  document.addEventListener('click',function(e){ try{ var b=e.target.closest&&e.target.closest('button,[data-a],[data-act],.k,.b2,.sg-b,input[type=checkbox],label'); if(!b) return; each(function(el){ if(el.contains(b)&&b.tagName!=='INPUT'&&b.tagName!=='LABEL'){ var g=F.guarded[el.id]; if(g) g.answered=1; } }); }catch(x){} },true);
+  setInterval(function(){ each(function(el){ var id=el.id||'?', g=F.guarded[id]||(F.guarded[id]={ answered:0, seen:0 }); var hidden=el.style.display==='none'; if(!hidden){ if(!g.shown){ g.shown=1; g.answered=0; } g.seen++; return; } if(g.shown&&!g.answered){ el.style.removeProperty('display'); F.restored++; } else if(g.answered){ g.shown=0; } }); },200);
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('consentfix',{ h:'/consentfix : which welcome elements are guarded', admin:true, run:function(){ var k=Object.keys(F.guarded); return 'guarding '+(k.join(', ')||'nothing found yet (is the screen open?)')+' \u00b7 hides undone '+F.restored; } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('consentfix: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
