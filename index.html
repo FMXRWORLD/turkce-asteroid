@@ -31279,7 +31279,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.141', B=231, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.143', B=233, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -39036,11 +39036,11 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('presence: '+e); } })();
 </script>
-<script id="sg-dict-js">
+<script id="sg-dictjson-js">
 /*SG_DICT (b228): exports the game's word data as one plain JSON file any app can read. /dict shows what was found; /dict export downloads sg-dictionary.json: { schema, generated, build, categories[], entries[], combos[], phrases[] }. Every simple field the game stores on a word is kept as is (id, tr, en, tag, ...), so nothing is lost and nothing is invented. phrases[] are the phrases THIS player has learned in the game (the phrasebook). /dict phrases downloads only those. The shape of examples and combinations is read from whatever the game holds; /dict shows which fields exist so the file can be extended.*/
 (function(){ 'use strict'; try {
   var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
-  var D=window.SGDICT={ last:null };
+  var D=window.SGDICTJSON={ last:null };
   function plain(o){ var r={}; if(!o||typeof o!=='object') return r; Object.keys(o).forEach(function(k){ var v=o[k], t=typeof v; if(t==='string'||t==='number'||t==='boolean') r[k]=v; else if(Array.isArray(v)&&v.length<40&&v.every(function(x){ return typeof x==='string'||typeof x==='number'; })) r[k]=v.slice(); }); return r; }
   function build(){ var cats=g('CATEGORIES')||[], out={ schema:'turkce-asteroid-dictionary/1', generated:new Date().toISOString(), build:(window.SGVER&&SGVER.build)||0, from:'tr', to:'en', categories:[], entries:[], combos:[], phrases:[] }, seen={}, fields={};
     cats.forEach(function(c){ if(!c||c.isBuilder) return; var ps=c.particles||[]; out.categories.push({ id:c.id, name:c.name||c.title||c.id, count:ps.length }); ps.forEach(function(p){ if(!p||seen[p.id]) return; seen[p.id]=1; var e=plain(p); e.category=c.id; Object.keys(e).forEach(function(k){ fields[k]=(fields[k]||0)+1; }); out.entries.push(e); }); });
@@ -39049,9 +39049,53 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     D.fields=fields; D.last=out; return out; }
   function dl(name,obj){ var b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}), u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); URL.revokeObjectURL(u); },4000); }
   var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
-    E.cmd('dict',{ h:'/dict [export|phrases] : the word data as JSON for other apps', admin:true, run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; var o=build(); if(x==='export'){ dl('sg-dictionary.json',o); return 'downloading sg-dictionary.json \u00b7 '+o.entries.length+' entries'; } if(x==='phrases'){ dl('sg-phrases-learned.json',{ schema:o.schema, generated:o.generated, phrases:o.phrases }); return 'downloading '+o.phrases.length+' learned phrases'; } return 'categories '+o.categories.length+' \u00b7 entries '+o.entries.length+' \u00b7 combos '+o.combos.length+(D.comboSrc?' (from '+D.comboSrc+')':' (no combo table found)')+' \u00b7 learned phrases '+o.phrases.length+' \u00b7 fields: '+Object.keys(D.fields).map(function(k){ return k+'\u00d7'+D.fields[k]; }).join(' '); } });
+    E.cmd('dictjson',{ h:'/dict [export|phrases] : the word data as JSON for other apps', admin:true, run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; var o=build(); if(x==='export'){ dl('sg-dictionary.json',o); return 'downloading sg-dictionary.json \u00b7 '+o.entries.length+' entries'; } if(x==='phrases'){ dl('sg-phrases-learned.json',{ schema:o.schema, generated:o.generated, phrases:o.phrases }); return 'downloading '+o.phrases.length+' learned phrases'; } return 'categories '+o.categories.length+' \u00b7 entries '+o.entries.length+' \u00b7 combos '+o.combos.length+(D.comboSrc?' (from '+D.comboSrc+')':' (no combo table found)')+' \u00b7 learned phrases '+o.phrases.length+' \u00b7 fields: '+Object.keys(D.fields).map(function(k){ return k+'\u00d7'+D.fields[k]; }).join(' '); } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('dict: '+e); } })();
+</script>
+<script id="sg-ghsave-js">
+/*SG_GHSAVE (b233, 1/2): save art and sound straight into the GitHub repo from the game. The token is a fine-grained GitHub token typed by an admin; it lives in this tab's sessionStorage only (never in the file, never synced). upload() commits the file under assets/ and then writes name -> path into content/assets.json or content/sounds.json, so the hook-up is in the repo and not only on this device. The panel and /gh are in sg-ghsaveui-js.*/
+(function(){ 'use strict'; try {
+  var G=window.SGGH={ log:[], busy:false }, m=/^([^.]+)\.github\.io$/.exec(location.hostname), seg=location.pathname.split('/').filter(Boolean)[0]||'';
+  var ls=function(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } };
+  G.repo=function(){ return ls('gh_repo')||(m?m[1]+'/'+seg:''); };
+  G.branch=function(){ return ls('gh_branch')||'main'; };
+  G.tok=function(){ try{ return sessionStorage.getItem('gh_tok')||''; }catch(e){ return ''; } };
+  G.say=function(s){ G.log.push(s); if(G.log.length>12) G.log.shift(); var o=document.getElementById('sg-gh-o'); if(o) o.textContent=G.log.join('\n'); };
+  G.api=function(path,opt){ opt=opt||{}; return fetch('https://api.github.com/repos/'+G.repo()+'/contents/'+path+(opt.method?'':'?ref='+encodeURIComponent(G.branch())),{ method:opt.method||'GET', headers:{ Authorization:'Bearer '+G.tok(), Accept:'application/vnd.github+json' }, body:opt.body?JSON.stringify(opt.body):undefined }).then(function(r){ if(r.status===404&&!opt.method) return null; return r.json().then(function(j){ if(!r.ok) throw new Error(r.status+' '+((j&&j.message)||'')); return j; }); }); };
+  G.put=function(path,b64,msg){ return G.api(path).then(function(cur){ var body={ message:msg, content:b64, branch:G.branch() }; if(cur&&cur.sha) body.sha=cur.sha; return G.api(path,{ method:'PUT', body:body }); }); };
+  var enc=function(s){ return btoa(unescape(encodeURIComponent(s))); }, dec=function(b){ return decodeURIComponent(escape(atob(String(b||'').replace(/\s/g,'')))); };
+  G.setKey=function(file,key,val){ return G.api(file).then(function(cur){ var o={}; if(cur&&cur.content){ try{ o=JSON.parse(dec(cur.content)); }catch(e){ throw new Error(file+' is not valid JSON, fix it first'); } }
+    var find=function(t,d){ if(!t||typeof t!=='object'||Array.isArray(t)||d>3) return null; if(key in t) return t; var ks=Object.keys(t); for(var i=0;i<ks.length;i++){ var r=find(t[ks[i]],d+1); if(r) return r; } return null; }, t=find(o,0)||o, v=t[key];
+    if(v&&typeof v==='object'){ if('file' in v) v.file=val; else throw new Error('"'+key+'" is a group in '+file+', pick another name'); } else t[key]=val;
+    var body={ message:'hook '+key+' -> '+val, content:enc(JSON.stringify(o,null,1)+'\n'), branch:G.branch() }; if(cur&&cur.sha) body.sha=cur.sha; return G.api(file,{ method:'PUT', body:body }); }); };
+  G.upload=function(kind,key,f,group){ if(G.busy) return; if(!G.tok()) return G.say('no token'); if(!G.repo()) return G.say('no repo: /gh repo owner/name'); key=String(key||'').trim().replace(/[^a-z0-9_-]/gi,'-'); if(!key||!f) return G.say('give a name and a file'); if(f.size>5e6) return G.say('file over 5 MB');
+    var ext=(/\.([a-z0-9]+)$/i.exec(f.name)||['',''])[1].toLowerCase(), rel=(kind==='sound'?'audio/'+(group||'sfx'):(ext==='svg'?'svg':'tex'))+'/'+key+'.'+ext, rd=new FileReader(); G.busy=true; G.say('uploading assets/'+rel+' ...');
+    rd.onload=function(){ G.put('assets/'+rel,String(rd.result).split(',')[1],'asset '+rel).then(function(){ G.say('file saved, writing the hook ...'); return G.setKey(kind==='sound'?'content/sounds.json':'content/assets.json',key,rel); }).then(function(){ G.busy=false; G.say('done: '+key+' -> '+rel+' (live after the Pages deploy, about a minute, then reload)'); }).catch(function(e){ G.busy=false; G.say('FAILED: '+e.message); }); };
+    rd.onerror=function(){ G.busy=false; G.say('could not read the file'); }; rd.readAsDataURL(f); };
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('ghsave: '+e); } })();
+</script>
+<script id="sg-ghsaveui-js">
+/*SG_GHSAVEUI (b233, 2/2): the panel for SGGH and the admin command. /gh opens it | status | repo <owner/name> [branch] | forget (drops the token).*/
+(function(){ 'use strict'; try {
+  var $=function(i){ return document.getElementById(i); }, I='width:100%;box-sizing:border-box;margin-top:6px';
+  function keep(t){ try{ sessionStorage.setItem('gh_tok',t.value.trim()); }catch(e){} }
+  function open(){ var G=window.SGGH, p=$('sg-gh'); if(!G) return 'SGGH missing'; if(p){ p.style.display=p.style.display==='none'?'block':'none'; return 'GitHub save panel'; }
+    p=document.createElement('div'); p.id='sg-gh'; p.style.cssText='position:fixed;right:14px;top:70px;width:300px;z-index:99940;background:#0b0f16;border:2px solid #6dffb0;color:#cfe;font:12px monospace;padding:10px';
+    p.innerHTML='<b>GitHub save</b> <span id="sg-gh-x" style="float:right;cursor:pointer">\u2715</span><div id="sg-gh-r" style="margin:4px 0;color:#8fd9b4"></div><input id="sg-gh-t" type="password" autocomplete="off" placeholder="token (this tab only)" style="'+I+'"><select id="sg-gh-k" style="'+I+'"><option value="art">art (svg, png, jpg, webp)</option><option value="sound">sound (mp3, ogg, wav)</option></select><select id="sg-gh-g" style="'+I+'"><option>sfx</option><option>ui</option><option>ship</option><option>world</option><option>learn</option><option>music</option><option>amb</option></select><input id="sg-gh-n" placeholder="name, e.g. ship or shoot" style="'+I+'"><input id="sg-gh-f" type="file" style="'+I+'"><div id="sg-gh-b" style="cursor:pointer;margin-top:8px;padding:6px;text-align:center;border:1px solid #6dffb0;color:#6dffb0">SAVE TO REPO</div><pre id="sg-gh-o" style="white-space:pre-wrap;margin:8px 0 0;max-height:150px;overflow:auto;color:#ffd76a"></pre>';
+    document.body.appendChild(p); ['keydown','keyup','keypress'].forEach(function(ev){ p.addEventListener(ev,function(e){ e.stopPropagation(); }); });
+    $('sg-gh-r').textContent=G.repo()+' @ '+G.branch(); var t=$('sg-gh-t'); t.value=G.tok(); t.addEventListener('change',function(){ keep(t); });
+    $('sg-gh-x').addEventListener('click',function(){ p.style.display='none'; });
+    $('sg-gh-b').addEventListener('click',function(){ keep(t); G.upload($('sg-gh-k').value,$('sg-gh-n').value,$('sg-gh-f').files[0],$('sg-gh-g').value); });
+    return 'GitHub save panel'; }
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('gh',{ h:'/gh : save art and sound into the GitHub repo | status | repo <owner/name> [branch] | forget', admin:true, run:function(a){ var G=window.SGGH, x=Array.isArray(a)?a:String(a||'').split(/\s+/).filter(Boolean); if(!G) return 'SGGH missing';
+      if(x[0]==='repo'&&x[1]){ try{ localStorage.setItem('gh_repo',x[1]); if(x[2]) localStorage.setItem('gh_branch',x[2]); }catch(e){} var r=$('sg-gh-r'); if(r) r.textContent=G.repo()+' @ '+G.branch(); return 'repo '+G.repo()+' @ '+G.branch(); }
+      if(x[0]==='forget'){ try{ sessionStorage.removeItem('gh_tok'); }catch(e){} var t=$('sg-gh-t'); if(t) t.value=''; return 'token forgotten'; }
+      if(x[0]==='status') return 'repo '+G.repo()+' @ '+G.branch()+' \u00b7 token '+(G.tok()?'set (this tab)':'none')+' \u00b7 '+(G.log[G.log.length-1]||'-');
+      return open(); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('ghsaveui: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
