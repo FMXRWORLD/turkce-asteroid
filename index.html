@@ -31280,7 +31280,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.159', B=249, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.160', B=250, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -39509,6 +39509,36 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     E.cmd('gmquiet',{ h:'/gmquiet : gm_events polling guard', admin:true, run:function(){ return 'missing-table answers '+Q.dead+' \u00b7 requests skipped '+Q.skipped+(Q.until>Date.now()?' \u00b7 quiet for '+Math.round((Q.until-Date.now())/1000)+' s more':' \u00b7 not quiet now')+' \u00b7 create the table with /gm sql'; } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('gmquiet: '+e); } })();
+</script>
+<script id="sg-partybox-js">
+/*SG_PARTYBOX (b250): the party list as a small box that sits to the LEFT of the player (score) window on desktop and grows downward with each member (up to 4). On a phone it sits under the ship/hull window. It replaces the old one-line pill drawn on the canvas at a fixed spot, which overlapped other windows; that drawing is switched off. Reads SGPARTY (leader, members, names).*/
+(function(){ 'use strict'; try {
+  var P=window.SGPARTYBOX={ shown:0 };
+  var st=document.createElement('style'); st.textContent='#sg-partybox{position:fixed;z-index:12;display:none;min-width:130px;max-width:190px;background:rgba(6,14,12,.82);border:1px solid rgba(255,215,106,.6);font:600 11px "Share Tech Mono",monospace;color:#ffe9a8;pointer-events:none}#sg-partybox .pbh{padding:3px 8px;border-bottom:1px solid rgba(255,215,106,.35);font:700 9px Orbitron,sans-serif;letter-spacing:1px;color:#ffd76a}#sg-partybox .pbm{padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'; document.head.appendChild(st);
+  var el=document.createElement('div'); el.id='sg-partybox'; document.body.appendChild(el);
+  var esc=function(s){ return String(s==null?'':s).replace(/[&<>]/g,function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;' }[c]; }); }, last='';
+  function update(){ try{ var T=window.SGPARTY, b=document.body.classList; var on=T&&T.inParty&&T.inParty()&&b.contains('sg-on')&&!b.contains('sg-menu'); if(!on){ el.style.display='none'; P.shown=0; return; }
+    var h='<div class=pbh>\ud83e\udd1d PART\u0130 \u00b7 '+T.members.length+'/'+T.MAX+'</div>'+T.members.map(function(id){ return '<div class=pbm>'+(id===T.leader?'\u2605 ':'\u00b7 ')+esc(T.nameOf(id))+'</div>'; }).join(''); if(h!==last){ el.innerHTML=h; last=h; }
+    var phone=b.contains('sg-phone')||b.contains('tch'), tr=document.getElementById('sg-tr'), r=tr&&tr.getBoundingClientRect();
+    if(!phone&&r&&r.width>0&&r.left>200){ el.style.left='auto'; el.style.right=(innerWidth-r.left+8)+'px'; el.style.top=r.top+'px'; }
+    else { var tl=document.getElementById('sg-tl'), r2=tl&&tl.getBoundingClientRect(); el.style.right='auto'; el.style.left='10px'; el.style.top=((r2&&r2.height?r2.bottom:84)+6)+'px'; }
+    el.style.display='block'; P.shown=1; }catch(e){ P.err=String(e); } }
+  setInterval(update,500);
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.hookData||!E.hookSwitch){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    setInterval(function(){ try{ (E.hookData().ui||[]).forEach(function(h){ if(h&&h.name==='party-pill'&&!h.off) E.hookSwitch('party-pill',false); }); }catch(e){} },1500);
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('partybox: '+e); } })();
+</script>
+<script id="sg-samewrite-js">
+/*SG_SAMEWRITE (b250): your Doctor timeline shows a cloud push every ~5 s for minutes, often of sg_cities alone, which means something saves the same value over and over and each save queues an upload. Writing a value a game key already holds changes nothing, so this skips it before it reaches the sync queue. Only sg_ keys on localStorage. /samewrite reports how many were skipped.*/
+(function(){ 'use strict'; try {
+  var S=Storage.prototype, o=S.setItem; if(!o||o.__same) return; var Z=window.SGSAMEW={ skipped:0 };
+  var w=function(k,v){ try{ if(this===window.localStorage&&typeof k==='string'&&k.indexOf('sg_')===0&&this.getItem(k)===String(v)){ Z.skipped++; return; } }catch(e){} return o.apply(this,arguments); };
+  w.__same=1; S.setItem=w;
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('samewrite',{ h:'/samewrite : identical saves skipped', admin:true, run:function(){ return 'identical saves skipped (not queued for cloud push): '+Z.skipped; } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('samewrite: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
