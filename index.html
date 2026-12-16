@@ -31280,7 +31280,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.160', B=250, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.161', B=251, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -39539,6 +39539,27 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     E.cmd('samewrite',{ h:'/samewrite : identical saves skipped', admin:true, run:function(){ return 'identical saves skipped (not queued for cloud push): '+Z.skipped; } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('samewrite: '+e); } })();
+</script>
+<script id="sg-holeportal-js">
+/*SG_HOLEPORTAL (b251): black holes become portals. (1) They no longer appear until the warp drive is unlocked (Q.warp): any hole that spawns before that is removed and the weather module's spawn timer is held back. (2) Fly within 130 units and the hole captures the ship: it spirals in for 1.4 s (shielded, no damage), a white flash, then you arrive in a random OTHER system you have visited (all non-private systems if the visit list cannot be read). Works on the weather module's hole (SGWEATHERBG.hole), so the look and the /weather hole command are unchanged. /holeportal [gate on|off | test | status]. gate off lets an admin test before the warp drive is unlocked.*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var H=window.SGHOLEPORTAL={ gate:true, caught:0, warped:0, blocked:0, cap:null, last:'', err:'' };
+  var PRIV=['library','flirt'];
+  function warpOK(){ var Q=g('Q'); return !!(Q&&Q.warp); }
+  function targets(){ var CAT=g('CATEGORIES')||[], S=g('S'), cur=S&&S.sys&&S.sys.id, seen={}; try{ var v=JSON.parse(localStorage.getItem('sg_visited')||'null'); if(Array.isArray(v)) v.forEach(function(x){ seen[String(x&&x.id||x)]=1; }); else if(v&&typeof v==='object') Object.keys(v).forEach(function(k){ seen[k]=1; }); }catch(e){}
+    var all=[]; CAT.forEach(function(c,i){ if(!c||c.isBuilder||c.id===cur||PRIV.indexOf(c.id)>=0) return; all.push({ i:i, id:c.id, name:c.name, seen:!!seen[c.id] }); }); var s=all.filter(function(t){ return t.seen; }); return s.length?s:all; }
+  function tick(dt){ try{ var S=g('S'), BG=window.SGWEATHERBG; if(!S||!BG||!S.ship) return; if(S.state!=='play'){ H.cap=null; return; }
+    if(H.gate&&!warpOK()){ if(BG.hole){ BG.hole=null; H.blocked++; } BG.lastHole=S.t; H.cap=null; return; }
+    var h=BG.hole; if(!h){ H.cap=null; return; } var sh=S.ship, dx=h.x-sh.x, dy=h.y-sh.y, d=Math.hypot(dx,dy)||1;
+    if(!H.cap){ if(d<130){ var T=targets(); if(!T.length) return; H.cap={ t:0, a:Math.atan2(-dy,-dx), r:d, to:T[(Math.random()*T.length)|0] }; H.caught++; try{ g('toast')('<b>\u25cf KARA DEL\u0130K</b> \u00b7 seni \u00e7ekiyor \u00b7 it pulls you in \u2014 tutun! hold on!'); g('speak')('Tutun'); }catch(e){} } return; }
+    var c=H.cap; c.t+=dt; var k=Math.min(1,c.t/1.4); c.a+=dt*(2+6*k); var r=56+(c.r-56)*(1-k); sh.x=h.x+Math.cos(c.a)*r; sh.y=h.y+Math.sin(c.a)*r; sh.vx=0; sh.vy=0; sh.inv=Math.max(sh.inv||0,.5); h.t=Math.min(h.t||0,60);
+    if(k>=1){ var to=c.to; H.cap=null; BG.hole=null; BG.lastHole=S.t; H.warped++; H.last=to.id; try{ g('toast')('<b>\u25cf KARA DEL\u0130K</b> \u00b7 '+String(to.name||to.id).replace(/</g,'')+' sistemine f\u0131rlad\u0131n \u00b7 flung to '+String(to.name||to.id).replace(/</g,'')); }catch(e){} g('sgLoad')(to.i,{}); } }catch(e){ H.err=String(e); H.cap=null; } }
+  function draw(c){ try{ var cp=H.cap, BG=window.SGWEATHERBG; if(!cp||!BG||!BG.hole) return; var S=g('S'), h=BG.hole, k=Math.min(1,cp.t/1.4); c.save(); c.translate(h.x,h.y); c.lineWidth=2; for(var i=0;i<4;i++){ c.strokeStyle='rgba(255,230,180,'+(.6-.12*i).toFixed(2)+')'; c.beginPath(); for(var j=0;j<=24;j++){ var u=j/24, a=cp.a+i*1.57+u*5, rr=(30+120*(1-k))*u+8; if(j) c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr); else c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr); } c.stroke(); } c.restore(); if(k>.7){ c.fillStyle='rgba(255,255,255,'+(((k-.7)/.3)*.95).toFixed(2)+')'; c.fillRect(S.cx-60,S.cy-60,S.VW+120,S.VH+120); } }catch(e){ try{ c.restore(); }catch(e2){} } }
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.tick||!E.draw||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg); E.tick('holeportal',tick,{ order:68 }); E.draw('holeportal',draw,{ always:false, order:45 });
+    E.cmd('holeportal',{ h:'/holeportal [gate on|off | test | status] : black holes are portals (need the warp drive)', admin:true, run:function(a){ var x=Array.isArray(a)?a:String(a||'').split(/\s+/); if(x[0]==='gate'){ H.gate=x[1]!=='off'; return 'warp-drive gate '+(H.gate?'ON':'OFF (holes appear without the warp drive)'); } if(x[0]==='test'){ var S=g('S'), BG=window.SGWEATHERBG; if(!S||!BG) return 'not in play'; BG.hole={ x:S.ship.x+320, y:S.ship.y, r:38, t:0, vx:0, vy:0 }; return 'hole placed 320 units ahead'+(H.gate&&!warpOK()?' (it will vanish: warp drive locked, use /holeportal gate off)':''); } var T=targets(); return 'warp drive '+(warpOK()?'unlocked':'LOCKED')+' \u00b7 gate '+(H.gate?'on':'off')+' \u00b7 holes blocked '+H.blocked+' \u00b7 caught '+H.caught+' \u00b7 warped '+H.warped+(H.last?' (last '+H.last+')':'')+' \u00b7 possible exits '+T.length+(T.length&&!T[0].seen?' (visit list unreadable: all systems)':'')+(H.err?' \u00b7 err '+H.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('holeportal: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
