@@ -31280,7 +31280,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.162', B=252, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.166', B=256, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -35362,11 +35362,11 @@ setInterval(function(){ try{ if(document.body.classList.contains('tch')) return;
   function active(){ try { var W = window.SGWEATHER; return !!(W && W.W && W.W.cur && W.W.cur.ev && W.W.cur.ev[0] === 'verbstorm'); } catch(e){ return false; } }
   function register(){ try { var W = window.SGWEATHER; if (!W || !Array.isArray(W.EV)) return false; if (!W.EV.some(function(r){ return r && r[0] === 'verbstorm'; })) W.EV.push(ROW); return true; } catch(e){ return false; } }
   function template(S){ var A = S.ast || [], t = null; for (var i = 0; i < A.length; i++){ var a = A[i]; if (a && isFinite(a.x) && isFinite(a.y)){ if (!t) t = a; if (String(a.tag || a.cat || '') === 'verbs'){ V.src = 'verbs'; return a; } } } V.src = t ? 'any' : ''; return t; }
-  function spawn(){ try { var S = g('S'), T = template(S); if (!T){ V.skipped++; return; } var n = Object.assign({}, T); var side = Math.random() < .5 ? -1 : 1; n.x = side < 0 ? -40 : S.W + 40; n.y = S.H*(.15 + Math.random()*.7); var sp = 40 + Math.random()*30; if ('vx' in T || 'vy' in T){ n.vx = -side*sp; n.vy = (Math.random() - .5)*20; } else if ('dx' in T || 'dy' in T){ n.dx = -side*sp/60; n.dy = (Math.random() - .5)*20/60; }
-    n.id = 'vs_' + Date.now().toString(36) + '_' + V.spawned; if ('hp' in T) n.hp = T.hp; if ('age' in T) n.age = 0; if ('t' in T) n.t = 0; S.ast.push(n); V.spawned++; } catch(e){ V.err = String(e); V.skipped++; } }
+  function spawn(){ try { var S = g('S'), T = template(S); if (!T){ V.skipped++; return; } var n = Object.assign({}, T); var side = Math.random() < .5 ? -1 : 1; n.x = Math.max(40, Math.min(S.W - 40, side < 0 ? S.cx - 60 : S.cx + S.VW + 60)); n.y = Math.max(40, Math.min(S.H - 40, S.cy + S.VH*(.15 + Math.random()*.7))); var sp = 40 + Math.random()*30; if ('vx' in T || 'vy' in T){ n.vx = -side*sp; n.vy = (Math.random() - .5)*20; } else if ('dx' in T || 'dy' in T){ n.dx = -side*sp/60; n.dy = (Math.random() - .5)*20/60; }
+    n.id = 'vs_' + Date.now().toString(36) + '_' + V.spawned; if ('hp' in T) n.hp = T.hp; if ('age' in T) n.age = 0; if ('t' in T) n.t = 0; /*b253: a storm verb is a REAL asteroid (own element) of a verb from this board; the old clone shared its template's element*/ var mk = g('sgMakeAst'), real = null; try { var cc = g('currentCategory'), cat = typeof cc === 'function' ? cc() : null, vb = cat && cat.particles ? cat.particles.filter(function(p){ return p && /verb/i.test(String(p.tag || '')); }) : [], D = vb.length ? vb[(Math.random()*vb.length)|0] : null; if (typeof mk === 'function' && (D || (T.defId && T.el))){ real = mk({ defId:D ? D.id : T.defId, tr:D ? D.tr : T.tr, en:D ? D.en : T.en, tag:D ? D.tag : T.tag, isBase:D ? true : T.isBase !== false, x:n.x, y:n.y, vx:n.vx || 0, vy:n.vy || 0 }); if (real){ real.id = n.id; real.__vs = 1; real.__vsfix = 1; V.real = (V.real || 0) + 1; } } } catch(e2){ V.err = String(e2); } if (!real) S.ast.push(n); V.spawned++; } catch(e){ V.err = String(e); V.skipped++; } }
   function tick(dt){ try { var on = play() && active(); if (on !== V.on){ V.on = on; V.acc = 0; if (on){ V.rain = []; for (var i = 0; i < 60; i++) V.rain.push({ x:Math.random(), y:Math.random(), s:.6 + Math.random()*.9, k:(Math.random()*SUF.length)|0 }); } }
     if (!on) return; V.t += dt; V.acc += dt; if (V.acc >= 2){ V.acc = 0; spawn(); }
-    V.rain.forEach(function(r){ r.x += dt*.18*r.s; r.y += dt*.05*r.s; if (r.x > 1.05){ r.x = -.05; r.y = Math.random(); } if (r.y > 1.05) r.y = -.05; }); } catch(e){ V.err = String(e); } }
+    V.rain.forEach(function(r){ r.x += dt*.015*r.s; r.y += dt*.005*r.s; if (r.x > 1.05){ r.x = -.05; r.y = Math.random(); } if (r.y > 1.05) r.y = -.05; }); } catch(e){ V.err = String(e); } }
   function draw(c){ try { if (!V.on) return; var S = g('S'); c.save(); c.font = '700 12px "Share Tech Mono",monospace'; c.textAlign = 'left';
     V.rain.forEach(function(r, i){ var x = r.x*S.W, y = r.y*S.H, a = .25 + .35*Math.sin(V.t*3 + i); c.globalAlpha = a; c.strokeStyle = 'rgba(109,255,176,.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 26*r.s, y + 4); c.lineTo(x, y + 4); c.stroke(); c.fillStyle = i%3 ? '#6dffb0' : '#ffd76a'; c.fillText(SUF[r.k], x + 2, y + 8); });
     c.globalAlpha = 1; c.restore(); } catch(e){ try { c.restore(); } catch(e2){} } }
@@ -39584,6 +39584,77 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     E.cmd('stormcombo',{ h:'/stormcombo [on|off | speed n | rate s | status] : verb storm crashes make combined words', admin:true, run:function(a){ var x=Array.isArray(a)?a:String(a||'').split(/\s+/); if(x[0]==='on'||x[0]==='off'){ X.on=x[0]==='on'; return 'storm crashes '+x[0]; } if(x[0]==='speed'&&+x[1]>5){ if(window.SGVERBSTORM2){ SGVERBSTORM2.max=+x[1]; try{ localStorage.setItem('sg_vsmax',String(+x[1])); }catch(e){} } return 'storm verb speed '+x[1]; } if(x[0]==='rate'&&+x[1]>=2){ X.rate=+x[1]; return 'a storm verb every '+X.rate+' s'; } var V2=window.SGVERBSTORM2; return (X.on?'on':'off')+' \u00b7 speed cap '+(V2?V2.max:'?')+' \u00b7 a verb every '+X.rate+' s \u00b7 touches checked '+X.tried+' \u00b7 fits '+X.fits+' \u00b7 crashes '+X.crashes+' (this storm '+X.perStorm+'/6)'+(X.err?' \u00b7 err '+X.err:''); } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('stormcombo: '+e); } })();
+</script>
+<script id="sg-stormrem-js">
+/*SG_STORMREM (b254): what a verb storm leaves behind. When a storm verb vanishes and a combined asteroid is born beside it, that asteroid is a REMNANT: gold ring + countdown, stays R.keep seconds, then fades. Pull one aboard before it fades = caught (energy +10, spoken, phrasebook, event storm:catch). /stormrem [keep <s>].*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var R=window.SGSTORMREM={ keep:60, last:{}, rem:[], made:0, caught:0, faded:0, broken:0, sys:'' };
+  var isVs=function(a){ return !!(a&&(a.__vs||(typeof a.id==='string'&&a.id.indexOf('vs_')===0))); };
+  var esc=function(s){ return String(s==null?'':s).replace(/[&<>]/g,''); };
+  function got(S,a){ R.caught++; try{ S.en=Math.min(100,(S.en||0)+10); }catch(e){} try{ g('toast')('<b>\u26a1 '+esc(a.tr)+'</b> \u2014 '+esc(a.en)); }catch(e){} try{ g('speak')(a.tr); }catch(e){} try{ var pb=g('phrasebook'), id='custom_storm_'+Math.abs(g('hashStr')(String(a.tr))); if(pb&&!pb.some(function(x){ return x.defId===id||x.tr===a.tr; })) g('addToPhrasebook')(id,'Fiil F\u0131rt\u0131nas\u0131',a.tr,a.en,'combo'); }catch(e){} try{ window.SGENG.emit('storm:catch',{ tr:a.tr, en:a.en }); }catch(e){} }
+  function tick(){ try{ var S=g('S'), I=g('INT'); if(!S||!S.on||S.state!=='play'||!S.ast||!S.sys||(I&&I.id)) return; var t=S.t||0;
+    if(R.sys!==S.sys.id){ R.sys=S.sys.id; R.last={}; R.rem=[]; }
+    var cur={}, gone=[]; S.ast.forEach(function(a){ if(isVs(a)&&a.id!=null) cur[a.id]={ x:a.x, y:a.y }; });
+    Object.keys(R.last).forEach(function(k){ if(!cur[k]) gone.push(R.last[k]); }); R.last=cur;
+    if(gone.length) S.ast.forEach(function(a){ if(!a||a.isBase!==false||a.__rem||!(a.born>=t-1.5)) return; for(var i=0;i<gone.length;i++){ if(Math.hypot(a.x-gone[i].x,a.y-gone[i].y)<160){ a.__rem=t+R.keep; R.rem.push(a); R.made++; break; } } });
+    for(var j=R.rem.length-1;j>=0;j--){ var a=R.rem[j]; if(S.ast.indexOf(a)<0){ R.rem.splice(j,1); if(a.pulled||a.__rp) got(S,a); else R.broken++; continue; } if(a.pulled){ a.__rp=1; continue; } if(t>a.__rem){ R.rem.splice(j,1); R.faded++; try{ g('sgRing')(a.x,a.y,'#ffd76a',90,.6); }catch(e){} try{ g('sgRemove')(a); }catch(e){} } }
+  }catch(e){ R.err=String(e); } }
+  function draw(c){ try{ if(!R.rem.length) return; var S=g('S'); if(!S||S.state!=='play') return; var t=S.t||0; c.save(); R.rem.forEach(function(a){ var left=Math.max(0,a.__rem-t), k=left/R.keep, r=Math.max(a.w||80,a.h||50)*.62; c.globalAlpha=.35+.3*Math.sin(t*5); c.strokeStyle='#ffd76a'; c.lineWidth=2; c.setLineDash([6,6]); c.lineDashOffset=-t*20; c.beginPath(); c.arc(a.x,a.y,r,0,6.283); c.stroke(); c.setLineDash([]); c.globalAlpha=.9; c.lineWidth=3; c.beginPath(); c.arc(a.x,a.y,r+6,-1.571,-1.571+6.283*k); c.stroke(); c.font='700 10px "Share Tech Mono",monospace'; c.textAlign='center'; c.fillStyle='#ffd76a'; c.fillText('\u26a1 '+Math.ceil(left)+' s \u00b7 \u00e7ek \u00b7 pull it in',a.x,a.y-r-12); }); c.restore(); }catch(e){ try{ c.restore(); }catch(e2){} } }
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.tick||!E.draw||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg); E.tick('stormrem',tick,{ order:73 }); E.draw('stormrem',draw,{ always:false, order:46.5 });
+    E.cmd('stormrem',{ h:'/stormrem [keep <seconds>] : what a verb storm leaves behind', admin:true, run:function(a){ var x=Array.isArray(a)?a:String(a||'').split(/\s+/); if(x[0]==='keep'){ var n=+x[1]; if(n>=10&&n<=600) R.keep=n; } return 'remnants on field '+R.rem.length+' \u00b7 keep '+R.keep+' s \u00b7 made '+R.made+' \u00b7 caught '+R.caught+' \u00b7 faded '+R.faded+' \u00b7 broken '+R.broken+(R.err?' \u00b7 err '+R.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('stormrem: '+e); } })();
+</script>
+<script id="sg-stormhole-js">
+/*SG_STORMHOLE (b255): a black hole and a verb storm act on each other. A new hole has a 1-in-2 chance to stir up a verb storm when the sky is calm. While both are active, storm verbs within 900 units are drawn in; one that reaches the hole is swallowed and carried (max 8, kept for this tab). At the next system:load up to 5 carried verbs are flung out around your ship. /stormhole [test|on|off].*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var H=window.SGSTORMHOLE={ on:true, carry:[], pulled:0, eaten:0, flung:0, stirred:0, seen:null, ft:0 };
+  try{ H.carry=JSON.parse(sessionStorage.getItem('sg_holecarry')||'[]')||[]; }catch(e){ H.carry=[]; }
+  var save=function(){ try{ sessionStorage.setItem('sg_holecarry',JSON.stringify(H.carry.slice(0,8))); }catch(e){} };
+  var isVs=function(a){ return !!(a&&(a.__vs||(typeof a.id==='string'&&a.id.indexOf('vs_')===0))); };
+  var row=function(){ var X=window.SGWEATHER; return X&&Array.isArray(X.EV)?X.EV.filter(function(r){ return r&&r[0]==='verbstorm'; })[0]:null; };
+  var say=function(h){ try{ g('toast')(h); }catch(e){} };
+  function tick(dt){ try{ if(!H.on) return; var S=g('S'), I=g('INT'), B=window.SGWEATHERBG, X=window.SGWEATHER; if(!S||!S.on||S.state!=='play'||!S.ast||(I&&I.id)) return; var h=B&&B.hole;
+    if(!h){ H.seen=null; return; }
+    if(h!==H.seen){ H.seen=h; try{ var W=X&&X.W, r=row(); if(r&&W&&!W.cur&&!W.warn&&Math.random()<.5){ X.start(r); H.stirred++; say('<b>\u25cf Kara delik</b> \u2014 fiil f\u0131rt\u0131nas\u0131 koptu \u00b7 it stirs up a verb storm'); } }catch(e){} }
+    var V=window.SGVERBSTORM; if(!V||!V.on) return;
+    for(var i=S.ast.length-1;i>=0;i--){ var a=S.ast[i]; if(!isVs(a)||a.pulled) continue; var dx=h.x-a.x, dy=h.y-a.y, d=Math.hypot(dx,dy)||1; if(d>900) continue;
+      if(d<h.r*1.4){ if(H.carry.length<8){ H.carry.push({ defId:a.defId, tr:a.tr, en:a.en, tag:a.tag }); save(); } H.eaten++; try{ g('sgRing')(a.x,a.y,'#c9a8ff',120,.6); }catch(e){} try{ g('sgRemove')(a); }catch(e){} continue; }
+      var sp=30+90*(1-d/900), mx=dx/d*sp*dt, my=dy/d*sp*dt; a.x+=mx; a.y+=my; if(typeof a.ax==='number'&&typeof a.ay==='number'){ a.ax+=mx; a.ay+=my; } if(!a.__hp){ a.__hp=1; H.pulled++; } }
+  }catch(e){ H.err=String(e); } }
+  function fling(){ try{ if(!H.carry.length) return; var S=g('S'), mk=g('sgMakeAst'); if(!S||!S.on||S.state!=='play'||!S.ship||typeof mk!=='function'){ if(++H.ft<15) setTimeout(fling,2000); return; } var L=H.carry.slice(0,5); H.carry=[]; save(); L.forEach(function(v,i){ try{ var an=i/L.length*6.283+Math.random(), a=mk({ defId:v.defId, tr:v.tr, en:v.en, tag:v.tag, isBase:true, x:Math.max(60,Math.min(S.W-60,S.ship.x+Math.cos(an)*260)), y:Math.max(60,Math.min(S.H-60,S.ship.y+Math.sin(an)*220)), vx:Math.cos(an)*16, vy:Math.sin(an)*16 }); if(a){ a.id='vs_h'+Date.now().toString(36)+i; a.__vs=1; a.__vsfix=1; H.flung++; } }catch(e){ H.err=String(e); } }); say('<b>\u25cf Kara delik</b> \u2014 '+L.length+' fiil buraya f\u0131rlad\u0131 \u00b7 verbs flung out here'); }catch(e){ H.err=String(e); } }
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.tick||!E.cmd||!E.on){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg); E.tick('stormhole',tick,{ order:74 }); E.on('system:load',function(){ H.ft=0; setTimeout(fling,3500); });
+    E.cmd('stormhole',{ h:'/stormhole [test|on|off] : black hole + verb storm', admin:true, run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x==='on'||x==='off') H.on=x==='on'; if(x==='test'){ var S=g('S'), B=window.SGWEATHERBG, r=row(); if(!S||!S.ship||!B) return 'start a flight first'; B.hole={ x:S.ship.x+420, y:S.ship.y, r:38, t:0, vx:0, vy:0 }; H.seen=B.hole; try{ if(r) window.SGWEATHER.start(r); }catch(e){} return 'hole placed 420 ahead + verb storm started (without the warp drive the hole is removed: /holeportal gate off)'; } return 'stormhole '+(H.on?'on':'off')+' \u00b7 storms stirred '+H.stirred+' \u00b7 verbs drawn '+H.pulled+' \u00b7 swallowed '+H.eaten+' \u00b7 carried now '+H.carry.length+' \u00b7 flung '+H.flung+(H.err?' \u00b7 err '+H.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('stormhole: '+e); } })();
+</script>
+<script id="sg-cometcity-js">
+/*SG_COMETCITY (b256): a comet shower threatens one border city of the system (SGCITIES.list). While it lasts, a comet your shots hit is destroyed: +1 faction with that city. A comet that gets away: -3 city health. No comet lost = +3 more. City fields are read by name (hp/health, rep/fac/faction, x+y or a rim angle) because the city module was not seen; /cometcity prints what it found. /cometcity [test|on|off].*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var T=window.SGCOMETCITY={ on:true, city:null, sh:null, live:{}, shot:0, fell:0, rep:0, dmg:0, total:0 };
+  var REP=['rep','fac','faction','repu'], HP=['hp','health'];
+  var key=function(o,ks){ for(var i=0;i<ks.length;i++) if(o&&typeof o[ks[i]]==='number') return ks[i]; return ''; };
+  var nm=function(c){ return String((c&&(c.name||c.n||c.tr))||'?').replace(/[<>&]/g,''); };
+  T.pos=function(c){ if(!c) return null; if(typeof c.x==='number'&&typeof c.y==='number') return { x:c.x, y:c.y }; var k=key(c,['th','a','ang','angle']), L=window.SGWORLDLINK; if(k&&L&&L.rimPt) return L.rimPt(c[k],.9); return null; };
+  function bump(c,ks,d){ var k=key(c,ks); if(!k) return false; c[k]=Math.max(0,Math.min(100,c[k]+d)); try{ var CI=window.SGCITIES; if(CI&&'dirty' in CI) CI.dirty=1; }catch(e){} return true; }
+  var say=function(h){ try{ g('toast')(h); }catch(e){} };
+  function tick(){ try{ if(!T.on) return; var K=window.SGCOMETS, CI=window.SGCITIES, S=g('S'), I=g('INT'); if(!K||!CI||!S||!S.on||S.state!=='play'||(I&&I.id)) return; var now=Date.now(), sh=K.shower;
+    if(sh&&sh!==T.sh){ T.sh=sh; T.live={}; T.shot=0; T.fell=0; var L=(CI.list||[]).filter(function(c){ return c&&typeof c==='object'; }); T.city=L.length?L[(Math.random()*L.length)|0]:null; if(T.city){ T.total++; say('<b>\u2604 '+nm(T.city)+' tehdit alt\u0131nda!</b> Kuyruklu y\u0131ld\u0131zlar\u0131 vur \u00b7 the shower threatens the city \u2014 shoot the comets down'); try{ g('speak')('Dikkat! Kuyruklu y\u0131ld\u0131z!'); }catch(e){} } }
+    if(!T.city) return;
+    if(!sh||now>sh.until){ var c0=T.city, clean=T.shot>0&&!T.fell; T.city=null; if(clean&&bump(c0,REP,3)) T.rep+=3; say('<b>\u2604 '+nm(c0)+'</b> \u2014 '+T.shot+' vuruldu \u00b7 shot, '+T.fell+' d\u00fc\u015ft\u00fc \u00b7 got through'+(clean?' \u00b7 kusursuz savunma +3':'')); try{ window.SGENG.emit('cometcity:end',{ city:nm(c0), shot:T.shot, fell:T.fell }); }catch(e){} return; }
+    var seen={}, Dm=Math.min(S.VW,S.VH), B=S.bolts||[];
+    for(var i=K.list.length-1;i>=0;i--){ var c=K.list[i]; if(!c||now<c.t0) continue; seen[c.id]=1; T.live[c.id]=1; var wx=S.cx+c.x*S.VW, wy=S.cy+c.y*S.VH, R=c.r*Dm*1.4+10, hit=false; for(var j=0;j<B.length;j++){ var b=B[j]; if(b&&Math.hypot(b.x-wx,b.y-wy)<R){ hit=true; break; } }
+      if(hit){ var D=(K.KIND&&K.KIND[c.kind])||{}; K.list.splice(i,1); delete T.live[c.id]; try{ K.fx.push({ kind:'ast-shot', x:c.x, y:c.y, t:now, c:D.c||'#fff', c2:D.c2||'#fff' }); }catch(e){} T.shot++; if(bump(T.city,REP,1)) T.rep++; } }
+    Object.keys(T.live).forEach(function(id){ if(!seen[id]){ delete T.live[id]; T.fell++; if(bump(T.city,HP,-3)) T.dmg+=3; } });
+  }catch(e){ T.err=String(e); } }
+  function draw(c){ try{ if(!T.city) return; var S=g('S'), p=T.pos(T.city); if(!S||S.state!=='play'||!p) return; var t=S.t||0; c.save(); c.textAlign='center'; c.strokeStyle='rgba(255,138,59,'+(.5+.4*Math.sin(t*6)).toFixed(2)+')'; c.lineWidth=3; c.setLineDash([10,8]); c.lineDashOffset=-t*30; c.beginPath(); c.arc(p.x,p.y,120,0,6.283); c.stroke(); c.setLineDash([]); c.font='700 12px "Share Tech Mono",monospace'; c.fillStyle='#ffb347'; c.fillText('\u2604 '+nm(T.city)+' \u00b7 tehdit alt\u0131nda \u00b7 under threat',p.x,p.y-134); c.fillStyle='#fff'; c.fillText('vuruldu '+T.shot+' \u00b7 d\u00fc\u015ft\u00fc '+T.fell,p.x,p.y-150); c.restore(); }catch(e){ try{ c.restore(); }catch(e2){} } }
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.tick||!E.draw||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg); E.tick('cometcity',tick,{ order:75 }); E.draw('cometcity',draw,{ always:false, order:47.5 });
+    E.cmd('cometcity',{ h:'/cometcity [test|on|off] : comet showers threaten a border city', admin:true, run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0], K=window.SGCOMETS, CI=window.SGCITIES; if(x==='on'||x==='off') T.on=x==='on'; if(x==='test'){ if(!K||!K.startShower) return 'comets module missing'; var s=K.startShower(K.pick(),false); return 'shower '+s.kind+' x'+s.n+' started'; } var c0=CI&&CI.list&&CI.list[0]; return 'cometcity '+(T.on?'on':'off')+' \u00b7 cities here '+(CI&&CI.list?CI.list.length:'no city module')+' \u00b7 threatened '+(T.city?nm(T.city):'none')+' \u00b7 showers '+T.total+' \u00b7 shot '+T.shot+' fell '+T.fell+' \u00b7 faction given '+T.rep+' \u00b7 damage '+T.dmg+(c0?' \u00b7 city fields: '+Object.keys(c0).join(',')+' \u00b7 hp='+(key(c0,HP)||'NOT FOUND')+' rep='+(key(c0,REP)||'NOT FOUND')+' pos='+(T.pos(c0)?'ok':'NOT FOUND'):'')+(T.err?' \u00b7 err '+T.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('cometcity: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
