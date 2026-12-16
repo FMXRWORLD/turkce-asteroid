@@ -31280,7 +31280,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.161', B=251, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.162', B=252, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -39560,6 +39560,30 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     E.cmd('holeportal',{ h:'/holeportal [gate on|off | test | status] : black holes are portals (need the warp drive)', admin:true, run:function(a){ var x=Array.isArray(a)?a:String(a||'').split(/\s+/); if(x[0]==='gate'){ H.gate=x[1]!=='off'; return 'warp-drive gate '+(H.gate?'ON':'OFF (holes appear without the warp drive)'); } if(x[0]==='test'){ var S=g('S'), BG=window.SGWEATHERBG; if(!S||!BG) return 'not in play'; BG.hole={ x:S.ship.x+320, y:S.ship.y, r:38, t:0, vx:0, vy:0 }; return 'hole placed 320 units ahead'+(H.gate&&!warpOK()?' (it will vanish: warp drive locked, use /holeportal gate off)':''); } var T=targets(); return 'warp drive '+(warpOK()?'unlocked':'LOCKED')+' \u00b7 gate '+(H.gate?'on':'off')+' \u00b7 holes blocked '+H.blocked+' \u00b7 caught '+H.caught+' \u00b7 warped '+H.warped+(H.last?' (last '+H.last+')':'')+' \u00b7 possible exits '+T.length+(T.length&&!T[0].seen?' (visit list unreadable: all systems)':'')+(H.err?' \u00b7 err '+H.err:''); } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('holeportal: '+e); } })();
+</script>
+<script id="sg-stormcombo-js">
+/*SG_STORMCOMBO (b252): the verb storm now matters. (1) Slower and readable: storm verbs are capped at 20 px/s (was 38; /verbstorm speed <n> still wins once set) and arrive every 4 s instead of 2. (2) Crash combos: when a storm verb touches an ordinary word asteroid and the game's own combo rule (findCombo) says the pair fits, both are replaced by ONE combined asteroid (the phrase, e.g. 'eve gitmek'), a ring and burst mark the spot, and the phrase goes into the phrasebook. A pair that does not fit just passes through. At most 6 crashes per storm. Uses sgMakeAst/sgRemove from Script 1; if either is missing nothing happens. /stormcombo [on|off|speed n|rate s|status].*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var X=window.SGSTORMCOMBO={ on:true, rate:4, crashes:0, tried:0, fits:0, perStorm:0, seenStorm:false, lastSp:0, err:'', cool:{} };
+  var first=true;
+  function storm(){ try{ var W=window.SGWEATHER, c=W&&W.W&&W.W.cur, id=c&&c.ev&&c.ev[0]; return !!(id&&/verb/i.test(String(id))); }catch(e){ return false; } }
+  function tick(dt){ try{ var S=g('S'); if(!S||!S.ast||S.state!=='play') return; var on=storm();
+    var V2=window.SGVERBSTORM2; if(V2&&first){ first=false; if(localStorage.getItem('sg_vsmax')==null) V2.max=20; }
+    if(on&&!X.seenStorm) X.perStorm=0; X.seenStorm=on; if(!on||!X.on) return;
+    var V=window.SGVERBSTORM; if(V&&V.spawned!==X.lastSp){ X.lastSp=V.spawned; V.acc=Math.min(V.acc,0)-(X.rate-2); }
+    if(X.perStorm>=6) return; var fc=g('findCombo')||g('sgCombo'), mk=g('sgMakeAst'), rm=g('sgRemove'); if(typeof fc!=='function'||typeof mk!=='function'||typeof rm!=='function') return; var A=S.ast, t=Date.now();
+    for(var i=0;i<A.length;i++){ var s=A[i]; if(!s||!s.__vs||s.pulled||!s.defId) continue; for(var j=0;j<A.length;j++){ var o=A[j]; if(!o||o===s||o.__vs||o.pulled||!o.isBase||!o.defId) continue; var d=Math.hypot(s.x-o.x,s.y-o.y), reach=((s.w||60)+(o.w||60))*.3; if(d>reach) continue; var key=s.defId+'|'+o.defId; if(X.cool[key]&&t-X.cool[key]<4000) continue; X.cool[key]=t; X.tried++;
+        var cb=fc(s.defId,o.defId)||fc(o.defId,s.defId); if(!cb||!cb.tr) continue; X.fits++; var a=cb.a||s.defId, b=cb.b||o.defId; var nx=(s.x+o.x)/2, ny=(s.y+o.y)/2, vx=((s.vx||0)+(o.vx||0))/2, vy=((s.vy||0)+(o.vy||0))/2; var sp=Math.hypot(vx,vy); if(sp>25){ vx*=25/sp; vy*=25/sp; }
+        try{ rm(s); rm(o); mk({ defId:a+'_'+b, tr:cb.tr, en:cb.en||'', tag:'combo', isBase:false, x:nx, y:ny, vx:vx, vy:vy }); }catch(e){ X.err=String(e); return; }
+        X.crashes++; X.perStorm++; try{ if(S.built&&S.built.add) S.built.add(a+'_'+b); }catch(e){}
+        try{ g('sgRing')(nx,ny,'#6dffb0',140,1); g('sgBurst')(nx,ny,'#ffd76a',14,90); g('speak')(String(cb.tr).slice(0,60)); g('toast')('<b>'+String(cb.tr).replace(/</g,'')+'</b> \u2014 '+String(cb.en||'').replace(/</g,'')); }catch(e){}
+        try{ var pb=g('phrasebook'), id='custom_vs_'+a+'_'+b; if(pb&&!pb.some(function(x){ return x.defId===id; })) g('addToPhrasebook')(id,'Fiil F\u0131rt\u0131nas\u0131',cb.tr,cb.en||'','combo'); }catch(e){}
+        return; } } }catch(e){ X.err=String(e); } }
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.tick||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg); E.tick('stormcombo',tick,{ order:72 });
+    E.cmd('stormcombo',{ h:'/stormcombo [on|off | speed n | rate s | status] : verb storm crashes make combined words', admin:true, run:function(a){ var x=Array.isArray(a)?a:String(a||'').split(/\s+/); if(x[0]==='on'||x[0]==='off'){ X.on=x[0]==='on'; return 'storm crashes '+x[0]; } if(x[0]==='speed'&&+x[1]>5){ if(window.SGVERBSTORM2){ SGVERBSTORM2.max=+x[1]; try{ localStorage.setItem('sg_vsmax',String(+x[1])); }catch(e){} } return 'storm verb speed '+x[1]; } if(x[0]==='rate'&&+x[1]>=2){ X.rate=+x[1]; return 'a storm verb every '+X.rate+' s'; } var V2=window.SGVERBSTORM2; return (X.on?'on':'off')+' \u00b7 speed cap '+(V2?V2.max:'?')+' \u00b7 a verb every '+X.rate+' s \u00b7 touches checked '+X.tried+' \u00b7 fits '+X.fits+' \u00b7 crashes '+X.crashes+' (this storm '+X.perStorm+'/6)'+(X.err?' \u00b7 err '+X.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('stormcombo: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
