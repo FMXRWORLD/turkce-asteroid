@@ -31280,7 +31280,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.176', B=266, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.177', B=267, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -39896,6 +39896,43 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
       if(A.busy) return 'already sampling\u2026 /audit out'; var d=c==='in'?Math.max(0,Math.min(30,+x[1]||5)):5; run(d); return 'audit starts in '+d+' s and samples 4 s \u2014 close the Doctor and keep flying, then /audit out'; } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('audit: '+e); } })();
+</script>
+<script id="sg-rim2garden-js">
+/*SG_RIM2GARDEN (b267): the Argo & Gunluk rim becomes a garden. A new rim2 kind 'garden', mapped to theme 'ask': about 300 plants rooted on the real rim (same superellipse as the other rim kinds), standing inward, in clumps, from ankle-high to giants; seven sorts (lale, papatya, gul, gelincik, karanfil, lavanta, grass). They grow out of the rim when you arrive (staggered over a few seconds) and sway. The nearest full-grown flower within 220 units shows its name (Turkish and English); the first time you come close to a sort its name is spoken and added to the phrasebook. The old mid-field garden is switched off through its own on flag when it has one. /garden reports; /garden regrow | k <0.9-1.05> | old on|off.*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var G=window.SGRIM2GARDEN={ list:[], sys:'', t0:null, k:1, drawn:0, frames:0, oldOff:true, old:'not looked yet', seen:{}, met:{}, err:'' };
+  try{ G.seen=JSON.parse(localStorage.getItem('sg_garden_seen')||'{}')||{}; }catch(e){ G.seen={}; }
+  var SORT=[ ['lale','tulip',['#ff4d6d','#ffb703','#c77dff','#ff8fab']], ['papatya','daisy',['#ffffff','#fff3c4']], ['g\u00fcl','rose',['#e5383b','#ff758f','#ffccd5']], ['gelincik','poppy',['#ff3c2e','#ff6b35']], ['karanfil','carnation',['#ff5d8f','#f72585','#ffd6e0']], ['lavanta','lavender',['#9d8df1','#b8a9ff']], ['ot','grass',['#52b788','#74c69d']] ];
+  var STEM='#2d6a4f', LEAF='#40916c';
+  function build(S){ var R=window.SGRIM2, rg=R.RG(R.hash(String(S.sys.id)+'|garden')), L=[], th=rg()*0.05; while(th<6.283&&L.length<340){ var n=rg()<0.35?2+((rg()*4)|0):1; for(var i=0;i<n;i++){ var kd=rg()<0.22?6:((rg()*6)|0), s=0.5+Math.pow(rg(),2.4)*3.1, C=SORT[kd][2]; L.push({ th:th+(i-(n-1)/2)*0.006, kd:kd, s:s, h:(46+rg()*64)*s, col:C[(rg()*C.length)|0], ph:rg()*6.283, lean:(rg()-0.5)*0.5, d:rg()*5.5 }); } th+=0.022+rg()*0.05; } G.list=L; G.sys=S.sys.id; G.t0=null; G.met={}; }
+  function bloom(c,kd,r,col){ var i;
+    if(kd===0){ c.fillStyle=col; c.beginPath(); c.moveTo(-r*0.7,0); c.bezierCurveTo(-r*0.9,-r*0.9,-r*0.5,-r*1.5,-r*0.45,-r*1.7); c.lineTo(-r*0.15,-r*1.15); c.lineTo(0,-r*1.8); c.lineTo(r*0.15,-r*1.15); c.lineTo(r*0.45,-r*1.7); c.bezierCurveTo(r*0.5,-r*1.5,r*0.9,-r*0.9,r*0.7,0); c.quadraticCurveTo(0,r*0.5,-r*0.7,0); c.closePath(); c.fill(); c.strokeStyle='rgba(0,0,0,.18)'; c.lineWidth=1; c.beginPath(); c.moveTo(0,-r*1.6); c.lineTo(0,-r*0.1); c.stroke(); return; }
+    if(kd===5){ c.fillStyle=col; for(i=0;i<9;i++){ c.beginPath(); c.arc((i%2?1:-1)*r*0.2,-i*r*0.32,r*0.26*(1-i/14),0,6.283); c.fill(); } return; }
+    c.translate(0,-r*0.9);
+    if(kd===1){ c.fillStyle=col; for(i=0;i<11;i++){ c.save(); c.rotate(i*0.5712); c.beginPath(); c.ellipse(0,-r*0.72,r*0.21,r*0.58,0,0,6.283); c.fill(); c.restore(); } c.fillStyle='#ffc300'; c.beginPath(); c.arc(0,0,r*0.36,0,6.283); c.fill(); }
+    else if(kd===2){ c.fillStyle=col; c.beginPath(); c.arc(0,0,r,0,6.283); c.fill(); c.strokeStyle='rgba(110,0,25,.45)'; c.lineWidth=Math.max(1,r*0.09); [0.75,0.5,0.26].forEach(function(u,j){ c.beginPath(); c.arc(0,0,r*u,j*1.9,j*1.9+4.4); c.stroke(); }); }
+    else if(kd===3){ c.fillStyle=col; [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(q){ c.beginPath(); c.arc(q[0]*r*0.42,q[1]*r*0.42,r*0.68,0,6.283); c.fill(); }); c.fillStyle='#1b1b1e'; c.beginPath(); c.arc(0,0,r*0.3,0,6.283); c.fill(); }
+    else { c.fillStyle=col; c.beginPath(); for(i=0;i<16;i++){ var a=i*0.3927, rr=i%2?r*0.74:r; if(i) c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr); else c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr); } c.closePath(); c.fill(); c.fillStyle='rgba(255,255,255,.35)'; c.beginPath(); c.arc(0,0,r*0.42,0,6.283); c.fill(); } }
+  function plant(c,p,t,gr){ var h=p.h*gr, s=p.s, sw=Math.sin(t*0.8+p.ph)*0.07*h, cx=p.lean*h*0.4, tx=p.lean*h*0.25+sw, lw=Math.max(1.2,1.6*Math.sqrt(s)); c.lineCap='round';
+    if(p.kd===6){ c.strokeStyle=p.col; c.lineWidth=lw; for(var b=0;b<5;b++){ var o=(b-2)*4*s, bh=h*(0.45+0.14*((b*7+3)%5)); c.beginPath(); c.moveTo(o,3); c.quadraticCurveTo(o+sw*0.4,-bh*0.6,o+(b-2)*3*s+sw,-bh); c.stroke(); } return; }
+    c.strokeStyle=STEM; c.lineWidth=lw; c.beginPath(); c.moveTo(0,3); c.quadraticCurveTo(cx,-h*0.55,tx,-h); c.stroke();
+    if(gr>0.3){ c.fillStyle=LEAF; [0.3,0.55].forEach(function(u,i){ var lx=2*u*(1-u)*cx+u*u*tx, ly=(1-u)*(1-u)*3-2*u*(1-u)*h*0.55-u*u*h; c.save(); c.translate(lx,ly); c.rotate(i?0.9:-0.9); c.beginPath(); c.ellipse(0,-7*s,3*s,8*s,0,0,6.283); c.fill(); c.restore(); }); }
+    var bg=(gr-0.55)/0.45; if(bg>0){ c.save(); c.translate(tx,-h); c.rotate(Math.sin(t*0.8+p.ph)*0.1+p.lean*0.4); bloom(c,p.kd,7*s*Math.min(1,bg),p.col); c.restore(); } }
+  function meet(kd){ if(G.met[kd]) return; G.met[kd]=1; var nm=SORT[kd]; try{ g('speak')(nm[0]); }catch(e){} if(G.seen[kd]) return; G.seen[kd]=1; try{ localStorage.setItem('sg_garden_seen',JSON.stringify(G.seen)); }catch(e){} try{ var pb=g('phrasebook'), id='custom_garden_'+kd; if(pb&&!pb.some(function(x){ return x.defId===id; })) g('addToPhrasebook')(id,'Bah\u00e7e',nm[0],nm[1],'combo'); }catch(e){} }
+  function draw(c,S,t,p){ var R=window.SGRIM2; if(G.sys!==S.sys.id||!G.list.length) build(S); if(G.t0==null||t<G.t0) G.t0=t; G.frames++; var sh=S.ship, best=null, bd=220, age=t-G.t0; c.save(); c.lineJoin='round';
+    for(var i=0;i<G.list.length;i++){ var pl=G.list[i], q=R.pt(S,p,G.k,pl.th); if(!R.inView(S,q,pl.h+90)) continue; var gr=(age-pl.d)/3.2; if(gr<=0) continue; gr=gr>=1?1:gr*gr*(3-2*gr); var a=R.nrm(S,p,pl.th); c.save(); c.translate(q.x,q.y); c.rotate(a); plant(c,pl,t,gr); c.restore(); G.drawn++; if(pl.kd!==6&&gr>=1&&sh){ var d=Math.hypot(sh.x-q.x,sh.y-q.y); if(d<bd){ bd=d; best={ p:pl, q:q, a:a }; } } }
+    if(best){ var P=best.p, hh=P.h+18*P.s+16, wx=best.q.x+hh*Math.sin(best.a), wy=best.q.y-hh*Math.cos(best.a), nm=SORT[P.kd], txt=nm[0]+' \u00b7 '+nm[1]; c.font='700 12px "Share Tech Mono",monospace'; c.textAlign='center'; c.textBaseline='middle'; var w=c.measureText(txt).width+14; c.fillStyle='rgba(8,12,20,.78)'; c.fillRect(wx-w/2,wy-10,w,20); c.strokeStyle=P.col; c.lineWidth=1; c.strokeRect(wx-w/2,wy-10,w,20); c.fillStyle='#fff'; c.fillText(txt,wx,wy+1); meet(P.kd); }
+    c.restore(); }
+  function old(){ try{ var o=window.SGASKGARDEN; if(!o){ G.old='SGASKGARDEN not found'; return; } if(typeof o.on==='boolean'){ if(G.oldOff&&o.on) o.on=false; G.old='SGASKGARDEN.on='+o.on+(G.oldOff?' (switched off by the rim garden)':''); } else G.old='SGASKGARDEN has no on flag'; }catch(e){ G.err=String(e); } }
+  setInterval(old,2000);
+  var tries=0, reg=setInterval(function(){ try{ var R=window.SGRIM2, E=window.SGENG; if(!R||!R.K||!R.MAP||!E||!E.cmd){ if(++tries>160) clearInterval(reg); return; } clearInterval(reg);
+    R.K.garden={ draw:draw, reset:function(){ G.t0=null; G.met={}; } }; R.MAP.ask='garden'; R.sys='';
+    E.cmd('garden',{ h:'/garden | regrow | k <0.9-1.05> | old on|off : the rim garden of Argo & Gunluk', admin:true, run:function(a){ var x=Array.isArray(a)?a:String(a||'').split(/\s+/); if(x[0]==='regrow'){ G.t0=null; G.met={}; return 'regrowing'; } if(x[0]==='k'){ var v=+x[1]; if(v>=0.9&&v<=1.05){ G.k=v; return 'rim factor '+v; } return 'k 0.9..1.05 (now '+G.k+')'; } if(x[0]==='old'&&(x[1]==='on'||x[1]==='off')){ G.oldOff=x[1]==='off'; var o=window.SGASKGARDEN; if(o&&typeof o.on==='boolean') o.on=!G.oldOff; old(); }
+      var info=Object.keys(window).filter(function(n){ return /^SGASK/.test(n); }).map(function(n){ var o2=window[n]; return n+'{'+(o2&&typeof o2==='object'?Object.keys(o2).slice(0,18).join(','):typeof o2)+'}'; });
+      return 'garden kind '+(R.K.garden?'registered':'MISSING')+' \u00b7 rim kind now "'+(R.kind||'none')+'" in '+(R.sys||'?')+' \u00b7 plants '+G.list.length+' \u00b7 frames '+G.frames+' \u00b7 drawn '+G.drawn+' \u00b7 rim factor '+G.k+' \u00b7 old garden: '+G.old+(R.err?' \u00b7 rim2 err '+R.err:'')+(G.err?' \u00b7 err '+G.err:'')+'\nask modules: '+(info.join(' | ')||'none found'); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('rim2garden: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
