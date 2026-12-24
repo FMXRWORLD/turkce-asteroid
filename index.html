@@ -31280,7 +31280,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.174', B=264, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.176', B=266, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -39830,6 +39830,72 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     E.cmd('docfill',{ h:'/docfill : Boot Doctor command suggestions + copy button status', admin:true, run:function(){ var doc=document.getElementById('sg-doc'), inp=doc&&doc.querySelector(SEL); return 'docfill \u00b7 commands '+names().length+' \u00b7 doctor '+(doc?'open':'closed')+' \u00b7 command box '+(inp?'found':'NOT FOUND')+' \u00b7 typed in it '+D.inp+' \u00b7 fills '+D.fills+' \u00b7 copies '+D.copies; } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('docfill: '+e); } })();
+</script>
+<script id="sg-duptrace-js">
+/*SG_DUPTRACE (b265): finds what creates the duplicate score boxes on phones. Off until /duptrace on; then for 60 s it watches every way an element can enter the page (innerHTML, outerHTML, insertAdjacentHTML, appendChild, insertBefore, replaceChild, append, prepend, insertAdjacentElement, cloneNode) and, when one carries the watched id (sg-tr), records who called it and whether it was a DUP (a second copy), a rebuild or the first. /duptrace shows the callers by count and a ready /hwatch src line. /duptrace on [id] | off.*/
+(function(){ 'use strict'; try {
+  var T=window.SGDUPTRACE={ on:false, id:'sg-tr', hits:{}, n:0, until:0 }, saved=[], RX=null;
+  function dtStack(){ try{ return String(new Error().stack||'').split('\n').filter(function(l){ return l&&!/dtStack|dtHit|dtP_|^Error/.test(l); }).slice(0,4).map(function(l){ return l.replace(/^\s*at\s+/,'').replace(/https?:\/\/[^\s)]*\//g,'').trim(); }).join(' < ').slice(0,260); }catch(e){ return '?'; } }
+  function dtHit(how){ if(Date.now()>T.until){ stop(); return; } var k=how+' | '+dtStack(); T.hits[k]=(T.hits[k]||0)+1; T.n++; }
+  function has(n){ try{ return !!(n&&(n.nodeType===1||n.nodeType===11)&&(n.id===T.id||(n.querySelector&&n.querySelector('#'+T.id)))); }catch(e){ return false; } }
+  function kindN(n){ var ex=document.getElementById(T.id); if(!ex) return 'first'; return (n===ex||(n.contains&&n.contains(ex)))?'move':'DUP'; }
+  function kindS(host,rep){ var ex=document.getElementById(T.id); if(!ex) return 'first'; return (rep&&(host===ex||host.contains(ex)))?'rebuild':'DUP'; }
+  function wrap(proto,name,fn){ var o=proto[name]; if(typeof o!=='function') return; saved.push(function(){ proto[name]=o; }); proto[name]=fn(o); }
+  function prop(proto,name,mk){ var d=Object.getOwnPropertyDescriptor(proto,name); if(!d||!d.set) return; saved.push(function(){ Object.defineProperty(proto,name,d); }); Object.defineProperty(proto,name,{ configurable:true, enumerable:d.enumerable, get:d.get, set:mk(d.set) }); }
+  function stop(){ T.on=false; while(saved.length){ try{ saved.pop()(); }catch(e){} } }
+  function start(id){ stop(); if(id) T.id=id; T.hits={}; T.n=0; T.until=Date.now()+60000; T.on=true; RX=new RegExp('id\\s*=\\s*["\']?'+T.id+'\\b');
+    var N=Node.prototype, L=Element.prototype;
+    prop(L,'innerHTML',function(set){ return function dtP_ih(v){ try{ if(typeof v==='string'&&RX.test(v)) dtHit('innerHTML '+kindS(this,true)); }catch(e){} return set.call(this,v); }; });
+    prop(L,'outerHTML',function(set){ return function dtP_oh(v){ try{ if(typeof v==='string'&&RX.test(v)) dtHit('outerHTML '+kindS(this,true)); }catch(e){} return set.call(this,v); }; });
+    wrap(L,'insertAdjacentHTML',function(o){ return function dtP_iah(p,v){ try{ if(typeof v==='string'&&RX.test(v)) dtHit('insertAdjacentHTML '+kindS(this,false)); }catch(e){} return o.apply(this,arguments); }; });
+    ['appendChild','insertBefore','replaceChild'].forEach(function(m){ wrap(N,m,function(o){ return function dtP_n(n){ try{ if(has(n)){ var k=kindN(n); if(k!=='move') dtHit(m+' '+k); } }catch(e){} return o.apply(this,arguments); }; }); });
+    ['append','prepend'].forEach(function(m){ wrap(L,m,function(o){ return function dtP_a(){ try{ for(var i=0;i<arguments.length;i++){ var n=arguments[i]; if(has(n)){ var k=kindN(n); if(k!=='move') dtHit(m+' '+k); } } }catch(e){} return o.apply(this,arguments); }; }); });
+    wrap(L,'insertAdjacentElement',function(o){ return function dtP_iae(p,n){ try{ if(has(n)){ var k=kindN(n); if(k!=='move') dtHit('insertAdjacentElement '+k); } }catch(e){} return o.apply(this,arguments); }; });
+    wrap(N,'cloneNode',function(o){ return function dtP_c(){ try{ if(has(this)) dtHit('cloneNode'); }catch(e){} return o.apply(this,arguments); }; }); }
+  setInterval(function(){ if(T.on&&Date.now()>T.until) stop(); },2000);
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('duptrace',{ h:'/duptrace on [id] | off : find what creates duplicate elements (60 s)', admin:true, run:function(a){ var x=Array.isArray(a)?a:String(a||'').split(/\s+/); if(x[0]==='on'){ start(x[1]&&/^[\w-]+$/.test(x[1])?x[1]:''); return 'tracing #'+T.id+' for 60 s \u2014 play, then /duptrace'; } if(x[0]==='off'){ stop(); return 'tracing off'; } var ks=Object.keys(T.hits).sort(function(p,q){ return T.hits[q]-T.hits[p]; }).slice(0,6), pos=[]; ks.forEach(function(k){ var m=/:(\d+):(\d+)/.exec(k); if(m&&pos.indexOf(m[1]+':'+m[2])<0) pos.push(m[1]+':'+m[2]); }); return 'duptrace '+(T.on?'ON '+Math.max(0,Math.round((T.until-Date.now())/1000))+' s left':'off')+' \u00b7 #'+T.id+' \u00b7 hits '+T.n+(ks.length?'\n'+ks.map(function(k){ return '\u00d7'+T.hits[k]+' '+k; }).join('\n')+(pos.length?'\nnext: /hwatch src '+pos.join(' ')+'  then /hwatch srcout':''):' \u00b7 nothing recorded'); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('duptrace: '+e); } })();
+</script>
+<script id="sg-audit-js">
+/*SG_AUDIT (b266): a health and clutter check for the star system you are in. /audit waits 5 s (close the Doctor and keep flying), samples 4 s, and /audit out prints: the field counts, what is on the page, the cost of a frame, every hook that really draws or runs here (by cost), hooks that are off or have errors, new engine errors and modules reporting an error. /audit hide <name> switches one hook off in THIS system only (saved on this device; it comes back when you leave); dom:nexus, dom:dust and dom:stars hide the background word bubbles, dust and stars the same way. /audit show <name> | list | reset.*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var KEY='sg_audithide', A=window.SGAUDIT={ rep:'', busy:false, hide:{}, mine:[], sys:null, dirty:false, retry:0, min:0.03, e0:0, err:'' };
+  try{ A.hide=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ A.hide={}; }
+  var save=function(){ try{ localStorage.setItem(KEY,JSON.stringify(A.hide)); }catch(e){} };
+  var DOM={ nexus:'#nexus-layer', dust:'#dust-layer', stars:'#stars' }, KINDS=['tick','draw','ui'];
+  var st=document.createElement('style'); st.id='sg-audit-css'; document.head.appendChild(st);
+  function hooks(){ var E=window.SGENG, H=E&&E.hookData?E.hookData():null, o={}; if(!H) return o; KINDS.forEach(function(k){ (H[k]||[]).forEach(function(h){ if(h&&h.name) o[k+':'+h.name]=h; }); }); return o; }
+  function snap(){ var H=hooks(), o={}; Object.keys(H).forEach(function(k){ o[k]={ n:H[k].n||0, ms:H[k].ms||0 }; }); return o; }
+  function sysId(){ var S=g('S'); return (S&&S.sys&&S.sys.id)||''; }
+  function len(v){ return Array.isArray(v)?v.length:0; }
+  function report(a,sec){ var S=g('S')||{}, H=hooks(), rows=[], bad=[], off=[], tot={ tick:0, draw:0, ui:0 }, frames=0;
+    Object.keys(H).forEach(function(key){ var h=H[key], k=key.split(':')[0], p=a[key]||{ n:0, ms:0 }, dn=(h.n||0)-p.n, dms=(h.ms||0)-p.ms; if(k==='draw'&&dn>frames) frames=dn; if(h.off) off.push(h.name); if(h.err) bad.push(key+' \u00d7'+h.err); if(dn>0){ tot[k]+=dms; if(dms/dn>=A.min) rows.push({ k:k, name:h.name, avg:dms/dn, order:h.order }); } });
+    rows.sort(function(p,q){ return q.avg-p.avg; }); var f=Math.max(1,frames), T=window.SGTHEME, c=T&&T.cur, th=typeof c==='string'?c:(c&&c.id)||'none', mods=[];
+    Object.keys(window).forEach(function(n){ if(!/^SG[A-Z0-9]+$/.test(n)||n==='SGX'||mods.length>=10) return; try{ var o=window[n], e=o&&typeof o==='object'?o.err:null; if(typeof e==='string'&&e) mods.push(n+': '+e.slice(0,80)); else if(Array.isArray(e)&&e.length) mods.push(n+': '+String(e[e.length-1]).slice(0,80)); }catch(x){} });
+    var X=(window.SGX&&SGX.err)||[], fresh=X.slice(A.e0).slice(-6), nx=document.getElementById('nexus-layer'), cs=nx&&getComputedStyle(nx), nxOn=!!(cs&&cs.visibility!=='hidden'&&cs.display!=='none'), hid=A.hide[sysId()]||[];
+    var L=['AUDIT \u00b7 system '+sysId()+' "'+((S.sys&&S.sys.name)||'')+'" \u00b7 theme '+th+' \u00b7 state '+S.state+' \u00b7 '+sec.toFixed(1)+' s \u00b7 '+frames+' frames ('+Math.round(frames/sec)+' fps)'+(S.state!=='play'?' \u00b7 NOT IN PLAY: close the Doctor and fly, then /audit again':''),
+      'field: word asteroids '+len(S.ast)+' \u00b7 rocks '+len(S.rocks)+' \u00b7 npcs '+len(S.npcs)+' \u00b7 pickups '+len(S.picks)+' \u00b7 effects '+len(S.fx)+' \u00b7 comets '+len(window.SGCOMETS&&SGCOMETS.list)+' \u00b7 cities '+len(window.SGCITIES&&SGCITIES.list),
+      'page: asteroid elements '+document.querySelectorAll('#sg-ast .sg-a').length+' \u00b7 background word bubbles '+document.querySelectorAll('#nexus-layer .nexus-bubble').length+(nxOn?' (showing)':' (hidden)')+' \u00b7 canvases '+document.getElementsByTagName('canvas').length+' \u00b7 elements '+document.getElementsByTagName('*').length,
+      'cost per frame: draw '+(tot.draw/f).toFixed(2)+' ms \u00b7 ui '+(tot.ui/f).toFixed(2)+' ms \u00b7 tick '+(tot.tick/f).toFixed(2)+' ms',
+      'ACTIVE HERE ('+rows.length+', ms per call):'];
+    rows.slice(0,40).forEach(function(r){ L.push('  '+r.k+' '+(r.order!=null?r.order+':':'')+r.name+' '+r.avg.toFixed(2)); });
+    L.push('hidden here by /audit: '+(hid.join(', ')||'none')); L.push('switched off: '+(off.join(', ')||'none')); L.push('hooks with errors: '+(bad.join(', ')||'none')); L.push('new engine errors: '+(fresh.join(' | ')||'none')); L.push('modules reporting an error: '+(mods.join(' | ')||'none')); L.push('to thin this system out: /audit hide <name>  (or dom:nexus, dom:dust, dom:stars)'); return L.join('\n'); }
+  function run(delay){ A.busy=true; A.rep=''; setTimeout(function(){ var a=snap(), t0=performance.now(); A.e0=((window.SGX&&SGX.err)||[]).length; setTimeout(function(){ try{ A.rep=report(a,(performance.now()-t0)/1000); }catch(e){ A.rep='audit failed: '+e; } A.busy=false; },4000); },delay*1000); }
+  function apply(){ var E=window.SGENG, id=sysId(); if(!E||!E.hookSwitch||!E.hookData) return; if(id===A.sys&&!A.dirty) return; if(id!==A.sys) A.retry=0; A.dirty=false; A.mine.forEach(function(n){ try{ E.hookSwitch(n,true); }catch(e){} }); A.mine=[]; A.sys=id; var H=hooks(), by={}, css=[], miss=false; Object.keys(H).forEach(function(k){ by[H[k].name]=H[k]; });
+    (A.hide[id]||[]).forEach(function(n){ if(n.indexOf('dom:')===0){ var s=DOM[n.slice(4)]; if(s) css.push(s+'{visibility:hidden!important}'); return; } var h=by[n]; if(!h){ miss=true; return; } if(!h.off){ try{ E.hookSwitch(n,false); A.mine.push(n); }catch(e){} } }); st.textContent=css.join(''); if(miss&&A.retry<30){ A.retry++; A.dirty=true; } }
+  setInterval(function(){ try{ apply(); }catch(e){ A.err=String(e); } },700);
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('audit',{ h:'/audit [in <s>] | out | hide <name> | show <name> | list | reset : health + clutter check of this star system', admin:true, run:function(a){ var x=Array.isArray(a)?a:String(a||'').split(/\s+/).filter(Boolean), c=x[0]||'', id=sysId();
+      if(c==='out') return A.busy?'still sampling\u2026 run /audit out again in a few seconds':(A.rep||'no audit yet: /audit');
+      if(c==='hide'||c==='show'){ var n=x[1]||''; if(!id) return 'start a flight first'; var L=A.hide[id]=A.hide[id]||[], i=L.indexOf(n); if(c==='hide'){ var ok=n.indexOf('dom:')===0?!!DOM[n.slice(4)]:Object.keys(hooks()).some(function(k){ return k.slice(k.indexOf(':')+1)===n; }); if(!ok){ if(!L.length) delete A.hide[id]; return 'nothing called "'+n+'" \u2014 the names are in /audit out'; } if(i<0) L.push(n); } else if(i>=0) L.splice(i,1); if(!L.length) delete A.hide[id]; save(); A.dirty=true; apply(); return (c==='hide'?'hidden':'shown')+' in '+id+': '+n+' \u00b7 hidden here now: '+((A.hide[id]||[]).join(', ')||'none'); }
+      if(c==='list') return Object.keys(A.hide).length?Object.keys(A.hide).map(function(k){ return k+': '+A.hide[k].join(', '); }).join('\n'):'nothing hidden in any system';
+      if(c==='reset'){ if(!id) return 'start a flight first'; delete A.hide[id]; save(); A.dirty=true; apply(); return 'everything shown again in '+id; }
+      if(A.busy) return 'already sampling\u2026 /audit out'; var d=c==='in'?Math.max(0,Math.min(30,+x[1]||5)):5; run(d); return 'audit starts in '+d+' s and samples 4 s \u2014 close the Doctor and keep flying, then /audit out'; } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('audit: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
