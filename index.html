@@ -840,7 +840,7 @@
   </div>
 
   <header>
-    <h1 id="header-title">Türkçe Asteroid ⚛</h1>
+    <h1 id="header-title">Türkçe Asteroid ✶</h1>
   </header>
 
   <div id="hint">✨ sürükle &amp; birleştir — drag to combine, or press &amp; hold a combined piece to break it apart again</div>
@@ -31289,7 +31289,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.189', B=279, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.190', B=280, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -40360,7 +40360,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
 /*SG_LEXCYCLE (b278): the definition window at the bottom (#sg-lex) alternates its second line. The Turkish word and its translation beside it stay as they are. The line under them cycles: MEANING (the translation again, with the pronunciation when the word has one) 1.8 s -> EXAMPLE (a sentence from the word's notes, Turkish \u2014 English; a different one each round) 3.4 s -> KIND (the game's own asteroid-type line) 1.8 s. A word with no example goes from meaning to kind. Done by CSS on the game's own line, nothing is added to the window. The old one-second fade of the kind line is switched off while this runs. /lexcycle | on | off.*/
 (function(){ 'use strict'; try {
   var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
-  var L=window.SGLEXCYCLE={ on:localStorage.getItem('sg_lexcycle')!=='0', tr:'', t0:0, info:null, txt:'', state:'', words:0, withEx:0, err:'' }, D0=1800, D1=3400, CY=7000;
+  var L=window.SGLEXCYCLE={ on:localStorage.getItem('sg_lexcycle')!=='0', tr:'', t0:0, info:null, txt:'', state:'', words:0, withEx:0, err:'' }, D0=0, D1=5500, CY=9000; /*b280: no separate meaning turn (the translation is already beside the word); example 5.5 s, kind 3.5 s*/
   var css=document.createElement('style'); css.textContent='body.sg-lexcyc #sg-lex>div.sg-sm{animation:none!important;opacity:1!important}body.sg-lexswap #sg-lex>div.sg-sm{font-size:0!important}body.sg-lexswap #sg-lex>div.sg-sm>*{display:none!important}body.sg-lexswap #sg-lex>div.sg-sm::before{content:var(--lx-tx);font-size:var(--lx-fs,12px)}'; document.head.appendChild(css);
   function lookup(tr){ var S=g('S'), EX=g('EXTRA')||{}, C=g('CATEGORIES')||[], id='', i; function scan(c){ if(!c||c.isBuilder) return false; var P=c.particles||[], K=c.combos||[]; for(i=0;i<P.length;i++) if(P[i]&&P[i].tr===tr){ id=P[i].id; return true; } for(i=0;i<K.length;i++) if(K[i]&&K[i].tr===tr){ id=K[i].a+'_'+K[i].b; return true; } return false; } var cur=null; try{ cur=g('currentCategory')(); }catch(e){} if(!scan(cur)&&!C.some(scan)) id=(S&&S.lex&&S.lex.defId)||''; var e=(id&&EX[id])||{}, s=[].concat(Array.isArray(e.sentences)?e.sentences:[],Array.isArray(e.expr)?e.expr:[]).filter(function(q){ return q&&typeof q.tr==='string'&&q.tr; }); return { id:id, pron:typeof e.pron==='string'?e.pron:'', sents:s, note:typeof e.note==='string'?e.note:'' }; }
   function step(){ try{ var B=document.body.classList; if(!L.on){ B.remove('sg-lexcyc'); B.remove('sg-lexswap'); return; } B.add('sg-lexcyc'); var lex=document.getElementById('sg-lex'); if(!lex||!lex.getClientRects().length){ B.remove('sg-lexswap'); L.tr=''; return; }
@@ -40368,7 +40368,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     if(!B.contains('sg-lexswap')){ try{ document.body.style.setProperty('--lx-fs',getComputedStyle(kd).fontSize); }catch(e){} }
     var el=now-L.t0, loop=Math.floor(el/CY), ph=el%CY, st=ph<D0?0:ph<D0+D1?1:2, I=L.info, txt=null;
     if(st===0){ var m=lex.querySelector(':scope > span.sg-sm'), en=m?String(m.textContent||'').trim():''; txt=en?'anlam \u00b7 '+en+(I.pron?' \u00b7 s\u00f6yleni\u015f: '+I.pron:''):null; }
-    else if(st===1){ var s=I.sents.length?I.sents[loop%I.sents.length]:null; txt=s?s.tr+' \u2014 '+(s.en||''):(I.note||null); }
+    else if(st===1){ var s=I.sents.length?I.sents[loop%I.sents.length]:null; txt=s?s.tr+' \u2014 '+(s.en||''):(I.pron?'s\u00f6yleni\u015f \u00b7 '+I.pron:(I.note||null)); }
     if(!txt){ B.remove('sg-lexswap'); L.state='kind'; return; } if(txt.length>78) txt=txt.slice(0,77)+'\u2026'; if(txt!==L.txt){ L.txt=txt; document.body.style.setProperty('--lx-tx',JSON.stringify(txt)); } B.add('sg-lexswap'); L.state=st?'example':'meaning'; }catch(e){ L.err=String(e); } }
   setInterval(step,250);
   /*the quest window moves to the right, under the score card (desktop only)*/
