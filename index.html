@@ -6,6 +6,15 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>Türkçe Molekül</title>
+<script id="sg-early-js">
+/*SG_EARLY (b278): records what the page shows while it loads, to find where the first-screen title comes from. For 9 s it notes every piece of text containing Turk or Aster (with its element and markup) and what sits at the centre of the screen. Read it with /firstscreen.*/
+(function(){ if(window.SGEARLY) return; var E=window.SGEARLY={ t0:Date.now(), log:[], seen:{}, n:0, title0:'' }, RX=/t(\u00fc|u)rk|aster/i;
+  function path(el){ if(!el||!el.nodeName) return '?'; var s=el.nodeName.toLowerCase(); if(el.id) s+='#'+el.id; else if(el.className&&typeof el.className==='string') s+='.'+el.className.split(/\s+/)[0]; return s; }
+  function add(k,extra){ if(E.seen[k]||E.log.length>=40) return; E.seen[k]=1; E.log.push((Date.now()-E.t0)+'ms '+k+(extra?' '+extra:'')); }
+  function scan(){ try{ E.n++; if(!E.title0&&document.title) E.title0=document.title; var w=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT,null), n; while((n=w.nextNode())){ var p=n.parentNode; if(!p||/^(SCRIPT|STYLE|TITLE|TEXTAREA)$/.test(p.nodeName)) continue; var v=n.nodeValue; if(!v||v.length>400||!RX.test(v)) continue; var r=p.getBoundingClientRect?p.getBoundingClientRect():{ width:0, height:0 }; add('text '+path(p.parentNode)+' > '+path(p)+' | '+v.replace(/\s+/g,' ').trim().slice(0,60),'['+Math.round(r.width)+'x'+Math.round(r.height)+'] '+(p!==document.body&&p.childElementCount<30?String(p.outerHTML||'').replace(/\s+/g,' ').slice(0,240):'')); }
+    if(document.body&&document.elementFromPoint){ var c=document.elementFromPoint(innerWidth/2,innerHeight*0.4); if(c) add('centre '+path(c.parentNode)+' > '+path(c),'"'+String(c.textContent||'').replace(/\s+/g,' ').trim().slice(0,70)+'"'); } }catch(e){ E.err=String(e); } }
+  var iv=setInterval(function(){ scan(); if(Date.now()-E.t0>9000) clearInterval(iv); },120); })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -31280,7 +31289,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.187', B=277, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.188', B=278, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -40346,6 +40355,31 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     E.cmd('titlefix',{ h:'/titlefix : what the first screen said, and what was corrected', admin:true, run:function(){ return 'titlefix \u00b7 corrected '+T.fixed+(T.where.length?' ['+T.where.join(' | ')+']':'')+' \u00b7 tab title "'+document.title+'"\nsplash text: '+(T.seen||'(no splash on this load)')+'\nsplash markup: '+(T.html||'-')+(T.err?'\nerr '+T.err:''); } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('titlefix: '+e); } })();
+</script>
+<script id="sg-lexcycle-js">
+/*SG_LEXCYCLE (b278): the definition window at the bottom (#sg-lex) alternates its second line. The Turkish word and its translation beside it stay as they are. The line under them cycles: MEANING (the translation again, with the pronunciation when the word has one) 1.8 s -> EXAMPLE (a sentence from the word's notes, Turkish \u2014 English; a different one each round) 3.4 s -> KIND (the game's own asteroid-type line) 1.8 s. A word with no example goes from meaning to kind. Done by CSS on the game's own line, nothing is added to the window. The old one-second fade of the kind line is switched off while this runs. /lexcycle | on | off.*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var L=window.SGLEXCYCLE={ on:localStorage.getItem('sg_lexcycle')!=='0', tr:'', t0:0, info:null, txt:'', state:'', words:0, withEx:0, err:'' }, D0=1800, D1=3400, CY=7000;
+  var css=document.createElement('style'); css.textContent='body.sg-lexcyc #sg-lex>div.sg-sm{animation:none!important;opacity:1!important}body.sg-lexswap #sg-lex>div.sg-sm{font-size:0!important}body.sg-lexswap #sg-lex>div.sg-sm>*{display:none!important}body.sg-lexswap #sg-lex>div.sg-sm::before{content:var(--lx-tx);font-size:var(--lx-fs,12px)}'; document.head.appendChild(css);
+  function lookup(tr){ var S=g('S'), EX=g('EXTRA')||{}, C=g('CATEGORIES')||[], id='', i; function scan(c){ if(!c||c.isBuilder) return false; var P=c.particles||[], K=c.combos||[]; for(i=0;i<P.length;i++) if(P[i]&&P[i].tr===tr){ id=P[i].id; return true; } for(i=0;i<K.length;i++) if(K[i]&&K[i].tr===tr){ id=K[i].a+'_'+K[i].b; return true; } return false; } var cur=null; try{ cur=g('currentCategory')(); }catch(e){} if(!scan(cur)&&!C.some(scan)) id=(S&&S.lex&&S.lex.defId)||''; var e=(id&&EX[id])||{}, s=[].concat(Array.isArray(e.sentences)?e.sentences:[],Array.isArray(e.expr)?e.expr:[]).filter(function(q){ return q&&typeof q.tr==='string'&&q.tr; }); return { id:id, pron:typeof e.pron==='string'?e.pron:'', sents:s, note:typeof e.note==='string'?e.note:'' }; }
+  function step(){ try{ var B=document.body.classList; if(!L.on){ B.remove('sg-lexcyc'); B.remove('sg-lexswap'); return; } B.add('sg-lexcyc'); var lex=document.getElementById('sg-lex'); if(!lex||!lex.getClientRects().length){ B.remove('sg-lexswap'); L.tr=''; return; }
+    var w=lex.querySelector(':scope > span.w'), kd=lex.querySelector(':scope > div.sg-sm'), tr=w?String(w.textContent||'').trim():''; if(!tr||!kd){ B.remove('sg-lexswap'); return; } var now=Date.now(); if(tr!==L.tr){ L.tr=tr; L.t0=now; L.info=lookup(tr); L.words++; if(L.info.sents.length) L.withEx++; }
+    if(!B.contains('sg-lexswap')){ try{ document.body.style.setProperty('--lx-fs',getComputedStyle(kd).fontSize); }catch(e){} }
+    var el=now-L.t0, loop=Math.floor(el/CY), ph=el%CY, st=ph<D0?0:ph<D0+D1?1:2, I=L.info, txt=null;
+    if(st===0){ var m=lex.querySelector(':scope > span.sg-sm'), en=m?String(m.textContent||'').trim():''; txt=en?'anlam \u00b7 '+en+(I.pron?' \u00b7 s\u00f6yleni\u015f: '+I.pron:''):null; }
+    else if(st===1){ var s=I.sents.length?I.sents[loop%I.sents.length]:null; txt=s?s.tr+' \u2014 '+(s.en||''):(I.note||null); }
+    if(!txt){ B.remove('sg-lexswap'); L.state='kind'; return; } if(txt.length>78) txt=txt.slice(0,77)+'\u2026'; if(txt!==L.txt){ L.txt=txt; document.body.style.setProperty('--lx-tx',JSON.stringify(txt)); } B.add('sg-lexswap'); L.state=st?'example':'meaning'; }catch(e){ L.err=String(e); } }
+  setInterval(step,250);
+  /*the quest window moves to the right, under the score card (desktop only)*/
+  var Q=window.SGQWRIGHT={ on:localStorage.getItem('sg_qwright')!=='0', err:'' }, c2=document.createElement('style'); c2.textContent='body.sg-qwr #sg-qw{left:var(--qw-l,auto)!important;top:var(--qw-t,84px)!important;right:auto!important;bottom:auto!important}'; document.head.appendChild(c2);
+  setInterval(function(){ try{ var B=document.body.classList, qw=document.getElementById('sg-qw'), tr=document.getElementById('sg-tr'); if(!Q.on||!qw||!tr||B.contains('sg-phone')||B.contains('tch')||!tr.getClientRects().length){ B.remove('sg-qwr'); return; } var t=tr.getBoundingClientRect(), w=qw.offsetWidth||232, op=qw.offsetParent, o=op&&getComputedStyle(qw).position!=='fixed'?op.getBoundingClientRect():{ left:0, top:0 }, st=document.body.style; st.setProperty('--qw-l',Math.round(t.right-w-o.left)+'px'); st.setProperty('--qw-t',Math.round(t.bottom+8-o.top)+'px'); B.add('sg-qwr'); }catch(e){ Q.err=String(e); } },500);
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('lexcycle',{ h:'/lexcycle | on | off : meaning, example sentence and asteroid kind take turns in the definition window', run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x==='on'||x==='off'){ L.on=x==='on'; try{ localStorage.setItem('sg_lexcycle',L.on?'1':'0'); }catch(e){} } return 'lexcycle '+(L.on?'on':'off')+' \u00b7 word "'+L.tr+'" ('+(L.info?L.info.id||'no id':'-')+') \u00b7 showing '+(L.state||'-')+' \u00b7 examples for this word '+(L.info?L.info.sents.length:0)+' \u00b7 words seen '+L.words+', with an example '+L.withEx+(L.err?' \u00b7 err '+L.err:''); } });
+    E.cmd('qwright',{ h:'/qwright on|off : quest window on the right, under the score card', run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x==='on'||x==='off'){ Q.on=x==='on'; try{ localStorage.setItem('sg_qwright',Q.on?'1':'0'); }catch(e){} } return 'quest window on the right: '+(Q.on?'on':'off')+' \u00b7 window '+(document.getElementById('sg-qw')?'found':'NOT FOUND')+(Q.err?' \u00b7 err '+Q.err:''); } });
+    E.cmd('firstscreen',{ h:'/firstscreen : what the page showed while loading (title hunt)', admin:true, run:function(){ var X=window.SGEARLY; if(!X) return 'the early recorder is not in this page'; return 'first screen \u00b7 scans '+X.n+' \u00b7 tab title at load "'+X.title0+'"'+(X.err?' \u00b7 err '+X.err:'')+'\n'+(X.log.join('\n')||'nothing recorded'); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('lexcycle: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
