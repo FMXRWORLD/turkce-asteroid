@@ -31280,7 +31280,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.184', B=274, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.185', B=275, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -40261,7 +40261,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('djdeck: '+e); } })();
 </script>
-<script id="sg-ticker-js">
+<script id="sg-ticker-js" type="text/plain">
 /*SG_TICKER (b274): the tracking window at the top centre (#sg-tc) becomes the one place for status. It cycles slowly (7 s a line, the game's own tracking line a little longer): the tracking goal, the star system, the atmosphere (open space <-> near the planet), the weather, the DJ, the party, the garden, the balloons and the observatory quest. A line with nothing to say is skipped. While you run the rings, shoot word targets or fight a mothership the window stays on that. The DJ pill and the atmosphere pill are hidden while the window is doing their job (they come back if the window is not on screen, e.g. the phone layout). The game's own row is hidden, never changed. /ticker | on | off | gap <s> | next.*/
 (function(){ 'use strict'; try {
   var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
@@ -40295,6 +40295,43 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     E.cmd('ticker',{ h:'/ticker | on | off | gap <s> | next : the cycling status line in the tracking window', run:function(a){ var x=Array.isArray(a)?a:String(a||'').split(/\s+/); if(x[0]==='on'||x[0]==='off'){ K.on=x[0]==='on'; try{ localStorage.setItem('sg_ticker',K.on?'1':'0'); }catch(e){} } if(x[0]==='gap'&&+x[1]>=3&&+x[1]<=60) K.gap=+x[1]*1000; if(x[0]==='next') K.skip=true; var tc=document.getElementById('sg-tc'); return 'ticker '+(K.on?'on':'off')+' \u00b7 window '+(tc?(tc.getClientRects().length?'on screen':'hidden (phone layout or menu)'):'NOT FOUND')+' \u00b7 showing '+(K.cur||'nothing')+' \u00b7 '+(K.gap/1000)+' s a line \u00b7 lines shown '+K.n+(K.err?' \u00b7 err '+K.err:''); } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('ticker: '+e); } })();
+</script>
+<script id="sg-ticker2-js">
+/*SG_TICKER2 (b275): replaces sg-ticker-js (retired: it hid both rows of the tracking window and put its own row inside it). The tracking window has two rows, TAKIP (the goal) and BILGISAYAR (the computer). The TAKIP row is left alone. While the computer row is idle ("hazir \u00b7 ready") its label and text are swapped, by CSS only, for a slowly cycling status line (7 s each): star system, atmosphere, weather, DJ, party, garden, balloons, observatory quest; rings, word targets and a mothership pin it. Nothing is added to or removed from the window, so the game can rebuild it freely; when the computer has something to say, its own text shows. The DJ pill, the atmosphere pill and the old altitude bar are hidden while the window is on screen. /ticker | on | off | gap <s> | next.*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var K=window.SGTICKER={ on:localStorage.getItem('sg_ticker')!=='0', gap:7000, i:-1, at:0, cur:'', n:0, m:0, last:'', err:'' };
+  var R2='#sg-tc>.sg-row3~.sg-row3', css=document.createElement('style');
+  css.textContent='body.sg-cyc '+R2+' .sg-lb{font-size:0!important}body.sg-cyc '+R2+' .sg-lb i{display:none!important}body.sg-cyc '+R2+' .sg-lb::before{content:var(--sgt-lb);font-size:var(--sgt-lbfs,10px)}body.sg-cyc '+R2+' .sg-lb::after{content:var(--sgt-en);font-size:var(--sgt-enfs,10px);font-family:var(--sgt-enff,monospace);font-weight:400;font-style:normal;color:var(--sgt-enc,#ffb347);margin-left:var(--sgt-enml,6px);letter-spacing:var(--sgt-enls,0)}body.sg-cyc '+R2+' .sg-tx{font-size:0!important}body.sg-cyc '+R2+' .sg-tx::before{content:var(--sgt-tx);font-size:var(--sgt-txfs,12px)}'+R2+'{transition:opacity .45s}body.sg-cycfade '+R2+'{opacity:0}body.sg-tick #sg-djpill,body.sg-tick #sg-domehud,body.sg-tick #sg-statusbar2{display:none!important}';
+  document.head.appendChild(css);
+  function rows(){ var tc=document.getElementById('sg-tc'); if(!tc||!tc.getClientRects().length) return null; var r=tc.querySelectorAll(':scope > .sg-row3'); return r.length>=2?{ a:r[0], b:r[1] }:null; }
+  function measure(r){ try{ var st=document.body.style, lb=r.a.querySelector('.sg-lb'), i=lb&&lb.querySelector('i'), tx=r.a.querySelector('.sg-tx'); if(lb) st.setProperty('--sgt-lbfs',getComputedStyle(lb).fontSize); if(i){ var c=getComputedStyle(i); st.setProperty('--sgt-enfs',c.fontSize); st.setProperty('--sgt-enff',c.fontFamily); st.setProperty('--sgt-enc',c.color); st.setProperty('--sgt-enml',c.marginLeft); st.setProperty('--sgt-enls',c.letterSpacing); } if(tx) st.setProperty('--sgt-txfs',getComputedStyle(tx).fontSize); }catch(e){} }
+  var PIN=[
+    function(){ var C=window.SGSKYCOURSE; if(!C) return null; if(C.rings&&C.rings.length) return ['HALKA','RINGS','seviye '+(C.LV.ring+1)+' \u00b7 '+(C.next+1)+'/'+C.rings.length+' \u00b7 '+Math.max(0,Math.ceil((C.until-Date.now())/1000))+' s']; if(C.trio&&!C.trio.end) return ['HEDEF','TARGETS','Hangisi? '+(C.trio.q||C.trio.tr)]; return null; },
+    function(){ var MS=g('MS'), m=MS&&MS.m; if(!m) return null; var H=g('MSH'), d=H&&H[m.k]; return ['ANA GEM\u0130','MOTHERSHIP',(d?d[0]+' \u00b7 '+d[1]:'mothership')+' \u00b7 '+Math.max(0,Math.round(m.hp))+'/'+m.max]; }
+  ];
+  var SL=[
+    function(S){ return S.sys?['S\u0130STEM','SYSTEM',String(S.sys.name||S.sys.id)]:null; },
+    function(){ var L=window.SGWORLDLINK, r=L&&typeof L.rhoVal==='number'?L.rhoVal:null; if(r==null) return null; var T=window.SGTHEME, A=T&&T.cur&&T.cur.atmo, pct=Math.round(Math.min(1,r)*100), z=r<0.3?'a\u00e7\u0131k uzay \u00b7 open space':r>0.86?'gezegene yak\u0131n \u00b7 near the planet':(Array.isArray(A)&&A.length?A[Math.min(A.length-1,Math.floor(r*A.length))]:'y\u00f6r\u00fcnge \u00b7 orbit'); return ['ATMOSFER','ATMOSPHERE',z+' \u00b7 '+pct+'%']; },
+    function(){ var X=window.SGWEATHER, W=X&&X.W; if(!W) return null; var w=W.warn, c=W.cur; return ['HAVA','WEATHER',w?w.ev[1]+' \u00b7 '+w.ev[2]+' \u2014 '+Math.ceil(w.t)+' s':c?c.ev[1]+' \u00b7 '+c.ev[2]+' \u2014 '+Math.max(0,Math.ceil(c.dur-c.t))+' s':'sakin \u00b7 calm']; },
+    function(){ var D=window.SGDJ, c=D&&D.cur; if(!c) return null; return ['DJ','MUSIC',String(c.by||'?')+' \u00b7 '+(c.on===false?'m\u00fczik kapal\u0131 \u00b7 off':String(c.style||''))+(c.note?' \u00b7 '+c.note:'')+(D.muted?' \u00b7 sessiz \u00b7 muted':'')]; },
+    function(){ var P=window.SGPARTY; if(!P||!P.inParty||!P.inParty()) return null; return ['PART\u0130','PARTY',P.members.map(function(id){ return (id===P.leader?'\u2605':'')+P.nameOf(id); }).join(' \u00b7 ')]; },
+    function(S){ var G=window.SGGARDENPLAY; if(!G||!G.sys) return null; var dry=0, bl=0; G.beds.forEach(function(b){ if(b.st===4) bl++; else if(b.st>0&&!b.grow) dry++; }); return ['BAH\u00c7E','GARDEN','su bekleyen '+dry+' \u00b7 a\u00e7an '+bl+' \u00b7 tohum '+((S.inv&&S.inv.tohum)|0)+(G.carry?' \u00b7 buket '+G.carry+' \u2192 liman':'')]; },
+    function(){ var P=window.SGSKYPLAY; if(!P||!P.bal||!P.bal.length||!P.level) return null; return ['BALON','BALLOONS','seviye '+(P.level()+1)+' \u00b7 '+P.total+' patlat\u0131ld\u0131 \u00b7 popped']; },
+    function(){ var O=window.SGRASAT; if(!O||!O.visited||!O.quests||!O.quests.length) return null; var q=O.quests[0]; return ['RASATHANE','OBSERVATORY','kur \u00b7 build: '+q.tr+' ('+q.a+' + '+q.b+')']; }
+  ];
+  function show(v){ var key=v.join('|'); if(key!==K.last){ K.last=key; var st=document.body.style, q=JSON.stringify; st.setProperty('--sgt-lb',q(String(v[0]))); st.setProperty('--sgt-en',q(String(v[1]))); st.setProperty('--sgt-tx',q(String(v[2]).slice(0,96))); } document.body.classList.add('sg-cyc'); K.cur=v[0]; }
+  function fade(v){ var B=document.body.classList; if(!B.contains('sg-cyc')){ show(v); return; } B.add('sg-cycfade'); setTimeout(function(){ show(v); B.remove('sg-cycfade'); },450); }
+  function step(){ try{ var B=document.body.classList, S=g('S'), r=rows(), ok=!!(K.on&&r&&S&&S.state==='play'); B.toggle('sg-tick',ok); if(!ok){ B.remove('sg-cyc'); K.cur=''; return; } if((K.m++)%5===0) measure(r);
+    var own=String((r.b.querySelector('.sg-tx')||{}).textContent||'').trim(); if(own&&!/haz\u0131r|ready/i.test(own)){ B.remove('sg-cyc'); K.cur='computer: '+own.slice(0,40); return; }
+    var now=Date.now(), pin=null, v=null, n; for(n=0;n<PIN.length&&!pin;n++){ try{ pin=PIN[n](S); }catch(e){} } if(pin){ show(pin); K.at=now; return; }
+    if(K.i<0||K.skip||!B.contains('sg-cyc')||now-K.at>=K.gap){ K.skip=false; for(n=0;n<SL.length;n++){ K.i=(K.i+1)%SL.length; v=null; try{ v=SL[K.i](S); }catch(e){} if(v){ K.at=now; K.n++; fade(v); return; } } return; }
+    try{ v=SL[K.i](S); }catch(e){} if(v) show(v); else K.skip=true; }catch(e){ K.err=String(e); } }
+  setInterval(step,1000);
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('ticker',{ h:'/ticker | on | off | gap <s> | next : the cycling status line in the computer row of the tracking window', run:function(a){ var x=Array.isArray(a)?a:String(a||'').split(/\s+/); if(x[0]==='on'||x[0]==='off'){ K.on=x[0]==='on'; try{ localStorage.setItem('sg_ticker',K.on?'1':'0'); }catch(e){} } if(x[0]==='gap'&&+x[1]>=3&&+x[1]<=60) K.gap=+x[1]*1000; if(x[0]==='next') K.skip=true; var r=rows(); return 'ticker '+(K.on?'on':'off')+' \u00b7 tracking window '+(r?'found, 2 rows':'not on screen or not 2 rows')+' \u00b7 showing '+(K.cur||'nothing')+' \u00b7 '+(K.gap/1000)+' s a line \u00b7 lines shown '+K.n+(K.err?' \u00b7 err '+K.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('ticker2: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
