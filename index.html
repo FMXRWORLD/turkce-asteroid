@@ -31289,7 +31289,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.192', B=282, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.194', B=284, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -40414,6 +40414,166 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     E.cmd('radarright',{ h:'/radarright [off|on] : roster chip lifted above the desktop radar', admin:true, run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x==='off') css.disabled=true; if(x==='on') css.disabled=false; var p=document.getElementById('sg-pres'), r=p&&p.getBoundingClientRect(); return 'roster chip lift '+(css.disabled?'off':'on')+(r?' \u00b7 chip at '+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height):' \u00b7 no chip'); } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('radarright: '+e); } })();
+</script>
+<script id="sg-hudwidth-js">
+/*SG_HUDWIDTH (b283): one width per side on desktop. Left column: cargo (#sg-bl) and materials (#sg-inv2) take the width of the ship window (#sg-tl). Right column: the score card (#sg-tr) takes the width of the quest window (#sg-qw, 206 if it is closed). Measured every second and written as one style rule. Phone and touch layouts are untouched. /hudwidth [off|on|left <px>|right <px>].*/
+(function(){ 'use strict'; try {
+  var H=window.SGHUDWIDTH={ on:true, L:0, R:0, fl:0, fr:0, x:10 };
+  var css=document.createElement('style'); css.id='sg-hudwidth-css'; document.head.appendChild(css);
+  function rect(id){ var e=document.getElementById(id); if(!e) return null; var r=e.getBoundingClientRect(); return r.width>20&&r.height>8?r:null; }
+  function show(id){ var r=rect(id); return id+' '+(r?Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height):'not showing'); }
+  function tick(){ try{ var b=document.body.classList; if(!H.on||b.contains('tch')||b.contains('sg-phone')||!b.contains('sg-on')){ if(css.textContent) css.textContent=''; return; }
+    var tl=rect('sg-tl'), qw=rect('sg-qw'); if(tl){ H.L=Math.round(tl.width); H.x=Math.round(tl.left); } if(qw&&!css.textContent) H.R=Math.round(qw.width); if(qw&&qw.width>120&&qw.width<400) H.R=Math.round(qw.width);
+    var L=H.fl||H.L||232, R=H.fr||H.R||206;
+    var t='#sg-bl,#sg-inv2{box-sizing:border-box!important;width:'+L+'px!important;min-width:0!important;max-width:'+L+'px!important}#sg-inv2{left:'+H.x+'px!important}#sg-tr{box-sizing:border-box!important;width:'+R+'px!important}';
+    if(css.textContent!==t) css.textContent=t; }catch(e){ H.err=String(e); } }
+  setInterval(tick,1000);
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('hudwidth',{ h:'/hudwidth [off|on|left <px>|right <px>] : one window width per side on desktop', admin:true, run:function(a){ var w=Array.isArray(a)?a:String(a||'').split(/\s+/).filter(Boolean), x=w[0], n=parseInt(w[1],10);
+      if(x==='off'||x==='on') H.on=x==='on'; if(x==='left') H.fl=n>=120&&n<=420?n:0; if(x==='right') H.fr=n>=120&&n<=420?n:0; tick();
+      return 'hudwidth '+(H.on?'on':'off')+' · left '+(H.fl||H.L||232)+' px · right '+(H.fr||H.R||206)+' px · '+['sg-tl','sg-bl','sg-inv2','sg-tr','sg-qw'].map(show).join(' · ')+(H.err?' · err '+H.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('hudwidth: '+e); } })();
+</script>
+<script id="sg-deskradar-js">
+/*SG_DESKRADAR (b283): the desktop radar as its own canvas on top of the HUD (z 14), in the bottom-right corner of the play window, 10 px from the edges. The game painted its radar on the game canvas, where sky tints and scenery covered it. Same contents as the touch radar: words by tag colour (mission targets gold), pickups, messages, ships, a mothership in red, the view frame, sweep, K for north, ship heading. The game's own radar (sgDrawMini) is skipped while this one shows (body.sg-drad). Follows the RADAR chip of the window bar. /deskradar [off|on|size <40-110>].*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var D=window.SGDESKRADAR={ on:true, R:64, frames:0, wrap:'pending', skipped:0, showing:false };
+  try{ if(localStorage.getItem('sg_deskradar')==='off') D.on=false; var r0=+localStorage.getItem('sg_deskradar_r'); if(r0>=40&&r0<=110) D.R=r0; }catch(e){}
+  var cv=document.createElement('canvas'); cv.id='sg-drad'; cv.style.cssText='position:fixed;z-index:14;display:none;pointer-events:none'; document.body.appendChild(cv); var cx=cv.getContext('2d');
+  function active(){ var b=document.body.classList; if(!D.on||b.contains('tch')||b.contains('tv2')||b.contains('sg-phone')||b.contains('sg-classic')||!b.contains('sg-on')||b.contains('sg-menu')) return false; var S=g('S'), I=g('INT'), G=g('G'); if(!S||!S.on||!S.ship||(S.state!=='play'&&S.state!=='pause')||(I&&I.id)||(G&&G.ph)) return false; try{ var W=window.SGHUDWIN; if(W&&W.W&&W.W.radar===0) return false; }catch(e){} return true; }
+  function draw(){ try{ var on=active(); D.showing=on; document.body.classList.toggle('sg-drad',on); cv.style.display=on?'block':'none'; if(!on) return;
+    var S=g('S'), TAGS=g('TAGS')||{}, NPCT=g('NPCT')||{}, SM=g('SM'), MS=g('MS'), sh=S.ship, R=D.R, W=R*2+4, dpr=Math.min(2,window.devicePixelRatio||1);
+    var bd=document.getElementById('board'), br=bd?bd.getBoundingClientRect():{ right:innerWidth, bottom:innerHeight }, L=Math.round(Math.min(br.right,innerWidth)-W-10)+'px', T=Math.round(Math.min(br.bottom,innerHeight)-W-10)+'px'; if(cv.style.left!==L) cv.style.left=L; if(cv.style.top!==T) cv.style.top=T;
+    if(cv.width!==W*dpr){ cv.width=W*dpr; cv.height=W*dpr; cv.style.width=W+'px'; cv.style.height=W+'px'; }
+    cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,W); cx.save(); cx.translate(W/2,W/2);
+    cx.beginPath(); cx.arc(0,0,R,0,6.283); cx.fillStyle='rgba(6,14,12,.88)'; cx.fill(); cx.save(); cx.clip(); var sc=R/950;
+    cx.strokeStyle='rgba(109,255,176,.2)'; cx.lineWidth=1; [.33,.66].forEach(function(f){ cx.beginPath(); cx.arc(0,0,R*f,0,6.283); cx.stroke(); }); cx.beginPath(); cx.moveTo(-R,0); cx.lineTo(R,0); cx.moveTo(0,-R); cx.lineTo(0,R); cx.stroke();
+    cx.strokeStyle='rgba(255,255,255,.3)'; cx.strokeRect((S.cx-sh.x)*sc,(S.cy-sh.y)*sc,S.VW*sc,S.VH*sc);
+    var sw=(S.t||0)*1.6; cx.strokeStyle='rgba(109,255,176,.45)'; cx.beginPath(); cx.moveTo(0,0); cx.lineTo(Math.cos(sw)*R,Math.sin(sw)*R); cx.stroke();
+    var dot=function(x,y,col,r,sq){ var dx=(x-sh.x)*sc, dy=(y-sh.y)*sc, d=Math.hypot(dx,dy), a=1; if(d>R-3){ var k=(R-3)/d; dx*=k; dy*=k; a=.45; } cx.globalAlpha=a; cx.fillStyle=col; if(sq) cx.fillRect(dx-r,dy-r,r*2,r*2); else { cx.beginPath(); cx.arc(dx,dy,r,0,6.283); cx.fill(); } cx.globalAlpha=1; };
+    var foc=S.focusAst||[];
+    (S.ast||[]).forEach(function(a){ var ms=(S.mission&&(a.defId===S.mission.a||a.defId===S.mission.b))||(SM&&SM.cur&&SM.cur.type==='find'&&a.defId===SM.cur.target), f=foc.indexOf(a)>=0; dot(a.x,a.y,ms?'#ffd76a':((TAGS[a.tag]||TAGS.combo||{}).color||'#cfe'),ms||f?3.3:2); });
+    (S.picks||[]).forEach(function(p){ dot(p.x,p.y,'#ffd24d',2,true); }); (S.msgs||[]).forEach(function(m){ dot(m.x,m.y,'#6ee7ff',2.6,true); }); (S.npcs||[]).forEach(function(n){ dot(n.x,n.y,(NPCT[n.t]||NPCT.pilot||{}).c||'#fff',3.2,true); });
+    if(MS&&MS.m){ (MS.f||[]).forEach(function(f){ dot(f.x,f.y,'#ff8a8a',1.6); }); dot(MS.m.x,MS.m.y,'#ff5a5a',4.5,true); }
+    cx.restore(); cx.strokeStyle='rgba(109,255,176,.8)'; cx.lineWidth=2; cx.beginPath(); cx.arc(0,0,R,0,6.283); cx.stroke();
+    cx.fillStyle='#ffb347'; cx.font='700 10px "Share Tech Mono",monospace'; cx.textAlign='center'; cx.fillText('K',0,-R+12);
+    cx.rotate(sh.a||0); cx.fillStyle='#fff'; cx.beginPath(); cx.moveTo(6,0); cx.lineTo(-4,-3.6); cx.lineTo(-4,3.6); cx.closePath(); cx.fill(); cx.restore(); D.frames++;
+  }catch(e){ D.err=String(e); try{ cx.setTransform(1,0,0,1,0,0); }catch(e2){} } }
+  setInterval(draw,66);
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG, A=window.SGAPI; if(!E||!A||!A.run||!E.cmd||!A.get('sgDrawMini')){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    var was=E.role; try{ E.role='admin'; D.wrap=String(A.run("(function(){ if(sgDrawMini.__dr) return 'dup'; var _m=sgDrawMini; sgDrawMini=function(c){ if(document.body.classList.contains('sg-drad')){ try{ window.SGDESKRADAR.skipped++; }catch(e){} return; } return _m(c); }; sgDrawMini.__dr=1; return 'ok'; })()")); }catch(e){ D.wrap='fail '+e; }finally{ E.role=was; }
+    E.cmd('deskradar',{ h:'/deskradar [off|on|size <40-110>] : the desktop radar on top of the HUD, bottom right', run:function(a){ var w=Array.isArray(a)?a:String(a||'').split(/\s+/).filter(Boolean), x=w[0];
+      if(x==='off'||x==='on'){ D.on=x==='on'; try{ localStorage.setItem('sg_deskradar',x); }catch(e){} }
+      if(x==='size'){ var n=parseInt(w[1],10); if(n>=40&&n<=110){ D.R=n; try{ localStorage.setItem('sg_deskradar_r',String(n)); }catch(e){} } }
+      draw(); var r=cv.getBoundingClientRect();
+      return 'desk radar '+(D.on?'on':'off')+' · showing '+D.showing+(D.showing?' at '+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'px':'')+' · size '+D.R+' · frames '+D.frames+' · game radar wrap '+D.wrap+' · game radar skipped '+D.skipped+(D.err?' · err '+D.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('deskradar: '+e); } })();
+</script>
+<script id="sg-winhide-js">
+/*SG_WINHIDE (b283): hide any window yourself. /winhide arms a picker for 40 s: close the console, then click (or tap) the middle of the window you want gone. The smallest on-screen box under the pointer that has an id is hidden and remembered on this device. Windows that ignore clicks are found too, because the picker tests positions, not click targets. If nothing with an id is there, the thing is painted on the canvas: /winhide hooks lists the HUD and mothership pieces so an admin can switch one off by name. /winhide | list | show <id|all> | hooks [word] | hook <name> off|on.*/
+(function(){ 'use strict'; try {
+  var KEY='sg_winhide', W=window.SGWINHIDE={ ids:[], hooks:[], armed:false, last:'' };
+  try{ var d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ W.ids=(d.ids||[]).filter(function(s){ return /^[A-Za-z][A-Za-z0-9_-]{0,60}$/.test(s); }).slice(0,40); W.hooks=(d.hooks||[]).filter(function(s){ return typeof s==='string'&&s.length<60; }).slice(0,40); } }catch(e){}
+  var save=function(){ try{ localStorage.setItem(KEY,JSON.stringify({ ids:W.ids, hooks:W.hooks })); }catch(e){} };
+  var css=document.createElement('style'); css.id='sg-winhide-css'; document.head.appendChild(css);
+  function paint(){ css.textContent=W.ids.length?W.ids.map(function(i){ return '#'+i; }).join(',')+'{display:none!important}':''; }
+  paint();
+  var SKIP=/^(app|board|stars|sg-hud|sg-ast|nexus-layer|dust-layer|sg-doc|sg-ec|sg-ov|tch|sg-build|toolbar|mindmap-lines|header-title)$/;
+  function say(m){ W.last=m; try{ var E=window.SGENG; if(E&&E.chat&&E.chat.sys) E.chat.sys('winhide: '+m); }catch(e){} }
+  function pick(x,y){ var best=null, ba=1e12, all=document.querySelectorAll('[id]'); for(var i=0;i<all.length;i++){ var el=all[i], tg=el.tagName; if(SKIP.test(el.id)||tg==='CANVAS'||tg==='SCRIPT'||tg==='STYLE'||tg==='HTML'||tg==='BODY'||el.id.indexOf('nx-glow')===0) continue; var r=el.getBoundingClientRect(); if(r.width<24||r.height<12||x<r.left||x>r.right||y<r.top||y>r.bottom) continue; if(r.width>innerWidth*.9&&r.height>innerHeight*.6) continue; var cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0||(cs.position!=='fixed'&&cs.position!=='absolute')) continue; var a=r.width*r.height; if(a<ba){ ba=a; best=el; } } return best; }
+  document.addEventListener('pointerdown',function(e){ if(!W.armed) return; if(e.target&&e.target.closest&&e.target.closest('#sg-doc,#sg-ec')) return; W.armed=false; try{ e.preventDefault(); e.stopPropagation(); }catch(x){} var el=pick(e.clientX,e.clientY); if(el){ if(W.ids.indexOf(el.id)<0) W.ids.push(el.id); save(); paint(); say('hid #'+el.id+' · undo: /winhide show '+el.id); } else say('nothing with an id there, so it is painted on the canvas · /winhide hooks lists the pieces'); },true);
+  function hooks(q){ var E=window.SGENG, H=E&&E.hookData&&E.hookData(); if(!H) return []; var out=[]; ['ui','draw'].forEach(function(k){ (H[k]||[]).forEach(function(h){ if(!h||!h.name) return; if(q&&String(h.name).toLowerCase().indexOf(q)<0) return; out.push(k+' '+h.name+(h.off?' (off)':'')); }); }); return out; }
+  setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.hookSwitch||!W.hooks.length) return; W.hooks.forEach(function(n){ E.hookSwitch(n,false); }); }catch(e){} },3000);
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('winhide',{ h:'/winhide : then click a window to hide it · list · show <id|all> · hooks [word] · hook <name> off|on', run:function(a){ var w=Array.isArray(a)?a:String(a||'').split(/\s+/).filter(Boolean), x=w[0];
+      if(x==='list') return 'hidden windows: '+(W.ids.join(', ')||'none')+' · switched-off pieces: '+(W.hooks.join(', ')||'none')+(W.last?' · last: '+W.last:'');
+      if(x==='show'){ var id=String(w[1]||'').replace(/^#/,''); if(id==='all') W.ids=[]; else W.ids=W.ids.filter(function(i){ return i!==id; }); save(); paint(); return 'showing '+(id||'?')+' · still hidden: '+(W.ids.join(', ')||'none'); }
+      if(x==='hooks'){ var q=(w[1]||'').toLowerCase(), L=hooks(q); if(!q) L=L.filter(function(s){ return s.indexOf('ui ')===0||/ ms|mother/.test(s); }); return (L.length?L.join(' · '):'no pieces match')+'\nswitch one off: /winhide hook <name> off'; }
+      if(x==='hook'&&w[1]){ if(!E.can||!E.can('*')) return 'Admin only.'; var on=w[2]==='on'; W.hooks=W.hooks.filter(function(n){ return n!==w[1]; }); if(!on) W.hooks.push(w[1]); save(); try{ E.hookSwitch(w[1],on); }catch(e){ return 'could not switch '+w[1]+': '+e; } return w[1]+' '+(on?'on':'off')+' (remembered on this device)'; }
+      W.armed=true; clearTimeout(W.tm); W.tm=setTimeout(function(){ W.armed=false; },40000); return 'armed for 40 s: close this console, then click the middle of the window you want hidden · then /winhide list shows what was hidden'; } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('winhide: '+e); } })();
+</script>
+<script id="sg-index-js">
+/*SG_INDEX (b283): one place to find the work since b185. A hand-kept list of commands by topic, checked against the live game: a tick means the command is registered, a cross means its module did not load. /index (topics) | /index <word> (search) | /index all | /index md (downloads WORKLOG.md for docs/). Also an INDEX tab in the engine console (F2). EDIT ME: add a line to IDX when a module is added.*/
+(function(){ 'use strict'; try {
+  var IDX=[
+  ['READ THE GAME · find code and elements','modsrc|read any sg- module: /modsrc list <word>, /modsrc <name> [offset];s1src|main script: list <word>, fn <name> [last], find <text>;s1at|main script by position: /s1at <offset> <length>;uifind|which element shows a word, and which module made it;uiat|everything in a screen region: /uiat top in 6, then /uiat out;cssfind|text printed by style sheets;retired|retired modules with their headers;docfill|Boot Doctor command suggestions and COPY OUTPUT;index|this list: topics, search, md;almnew|new Almanac sections and the framed ship gallery'],
+  ['TRACE A FAULT','hwatch|world height watcher, dump <global>, src <line:col>, lock <system> <h>;camwatch|camera jumps with the code that caused them;warplog|every system change and who asked for it, holes off|on;toasts|what fills the bottom centre;audit|what runs in this system, hide <name> per system;dupes|duplicate ids, removes extra score boxes;duptrace|who creates the duplicate score box;musicdiag|music settings and engine state, fix;intjwt|admin token on settings writes;gmquiet|missing GM table guard;savegate|cloud save held while signed out;samewrite|identical saves skipped;shiptrace|who draws the basic ship shape outside the hangar hull swap'],
+  ['WORLD AND SHIP','worldowner|one owner for the world height;noalt|old altitude bar removed;holeportal|black holes as portals, gate on|off, test;npcsafe|friendly ships shielded from stray shots;talkpic|portrait beside the dialogue;artwire|ship and asteroid art from files;parts|ship parts (badge removed, warning kept)'],
+  ['HUD','ticker|status lines in the BILGISAYAR row, gap <s>;lexcycle|definition box: kind once, then examples;shippill|pills beside the ship, route on|off;focus|notice pacing, quests held during rings and battles;hudwidth|one window width per side;deskradar|desktop radar on top of the HUD;radarright|roster chip lifted above the radar;qwright|quest window under the score card;winhide|click a window to hide it, hooks, show all;atmobar|atmosphere pill;chassis|companion picker, open'],
+  ['FILES AND SPLIT','pack|pack map: plan, import, freeze;packbuild|build core + packs + manifest;loader|pack loader status, retry, errors;gh|save art, sound or a voice line to the repo;scaffold|folder tree zip with blank art;assets|which art files are loaded;art|game, files or auto;soundfiles|sound files switch, scaffold;parallax|background layers per system;dictjson|dictionary as JSON for other apps;integrity|release hash, record;alpha|alpha checklist'],
+  ['ACCOUNTS AND SOCIAL','consent|age group and permissions, change;policy|privacy note, md;squad|invite by e-mail;recruit|quick invite;visible|who can see you: all or off;presence|roster and study room report;party|party, diag;partyquest|a word for each member;card|pilot card picture;streak|daily streak;title|titles to wear;report|support tickets;reportmail|ticket sender and the e-mail function'],
+  ['GM AND NEWS','gm|GM tab: messages, role-play, weather, invasions, sql;comms|posts, challenges, release notes, banners, live;invasion|word invasion for a set time;festival|themed week from one board;server|timed chat announcements;dj|DJ booth;deck|two decks, crossfade, drop, brake'],
+  ['EVENTS','storm4|verb storm with real asteroids, now, speed, gap;stormcombo|storm verbs crash into compatible words;stormrem|storm remnants to catch;stormhole|black hole draws the storm in;cometcatch|catch word comets, misses return;cometcity|defend a city from a shower;city|border cities, health and faction;regular|neighbour request for regulars;dailycredit|events counted for daily challenges'],
+  ['ARGO & GUNLUK','garden|rim garden, k <factor>, regrow;gardenplay|beds, bees, bouquets, port here;skyplay|balloons to shoot, levels;skycourse|rings, boosters, word targets, now, trio, level;rasathane|slang observatory quests and notes, here;ask|the love and slang sky']
+  ].map(function(g){ return { t:g[0], e:g[1].split(';').map(function(s){ var p=s.split('|'); return { c:p[0], d:p[1]||'' }; }) }; });
+  var X=window.SGINDEX={ IDX:IDX };
+  var live=function(c){ try{ var E=window.SGENG, C=E&&(E.cmds||E.commands||E._cmds); return C?!!C[c]:null; }catch(e){ return null; } };
+  var mark=function(c){ var l=live(c); return l===null?'?':l?'✓':'✗'; };
+  function text(q){ q=(q||'').toLowerCase(); var out=[], miss=0; IDX.forEach(function(g){ var L=g.e.filter(function(e){ return !q||q==='all'||(e.c+' '+e.d+' '+g.t).toLowerCase().indexOf(q)>=0; }); if(!L.length) return; out.push(g.t); L.forEach(function(e){ var m=mark(e.c); if(m==='✗') miss++; out.push('  '+m+' /'+e.c+' — '+e.d); }); }); return (out.length?out.join('\n'):'nothing matches "'+q+'"')+(miss?'\n'+miss+' command(s) marked ✗ are not registered: paste this list':''); }
+  function md(){ var b=document.getElementById('sg-build'), L=['# Türkçe Asteroid — work log index','',(b?b.textContent:'')+' · generated '+new Date().toISOString().slice(0,10),'','Every command runs from the chat line or the Boot Doctor. `/index <word>` searches this list in the game.','']; IDX.forEach(function(g){ L.push('## '+g.t,''); g.e.forEach(function(e){ L.push('- `/'+e.c+'` — '+e.d); }); L.push(''); }); return L.join('\n'); }
+  var esc=function(s){ return String(s).replace(/[&<>"]/g,function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('index',{ h:'/index | <word> | all | md : find the commands and modules by topic', admin:true, run:function(a){ var s=(Array.isArray(a)?a.join(' '):String(a||'')).trim();
+      if(s==='md'){ var bl=new Blob([md()],{ type:'text/markdown' }), u=URL.createObjectURL(bl), el=document.createElement('a'); el.href=u; el.download='WORKLOG.md'; document.body.appendChild(el); el.click(); setTimeout(function(){ el.remove(); URL.revokeObjectURL(u); },4000); return 'downloading WORKLOG.md → put it in docs/'; }
+      if(!s) return 'INDEX · '+IDX.reduce(function(n,g){ return n+g.e.length; },0)+' commands in '+IDX.length+' topics\n'+IDX.map(function(g){ return '  '+g.t+' ('+g.e.length+')'; }).join('\n')+'\n/index <word> searches · /index all lists everything · /index md downloads the list';
+      return text(s); } });
+    try{ if(E.consoleTab) E.consoleTab('index','INDEX',function(){ return '<div class="note">Work since b185, by topic. A tick means the command is registered. Run any of them from the chat line. /index md downloads this list.</div>'+IDX.map(function(g){ return '<div class="sec">'+esc(g.t)+'</div>'+g.e.map(function(e){ return '<div class="r"><b>'+mark(e.c)+' /'+esc(e.c)+'</b><em style="flex:2;white-space:normal">'+esc(e.d)+'</em></div>'; }).join(''); }).join(''); },function(){}); }catch(e){ X.tabErr=String(e); }
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('index: '+e); } })();
+</script>
+<script id="sg-shiptrace-js">
+/*SG_SHIPTRACE (b284): finds who paints the basic ship shape. The hangar hull is swapped in by wrapHull, which catches the start of the basic arrow (moveTo 16,0 then lineTo -11,-10) before it reaches the canvas. Any such pair that DOES reach the game canvas was drawn outside the swap. /shiptrace on records those for 60 s with the code that drew them, /shiptrace reports, /shiptrace off stops. It patches the game canvases themselves, because wrapHull leaves its own copies of the drawing calls on them. Slows drawing slightly while on.*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var T=window.SGSHIPTRACE={ on:false, hits:{}, n:0, ctxs:[] }, P=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype, om=P&&P.moveTo, ol=P&&P.lineTo, arm=null;
+  function frames(){ var out=[]; String(new Error().stack||'').split('\n').forEach(function(s){ s=s.trim(); var m=/:(\d+):(\d+)\)?$/.exec(s); if(!m) return; var n=/^at\s+([^\s(]+)\s*\(/.exec(s)||/^([^@]*)@/.exec(s); out.push(((n&&n[1])||'')+'@'+m[1]+':'+m[2]); }); return out.slice(2,7).join(' < '); }
+  function mv(x,y){ arm=(x===16&&y===0)?this:null; return om.call(this,x,y); }
+  function ln(x,y){ if(arm===this){ arm=null; if(x===-11&&y===-10){ T.n++; try{ var k=((this.canvas&&this.canvas.id)||'canvas')+' | '+frames(); T.hits[k]=(T.hits[k]||0)+1; }catch(e){} } } return ol.call(this,x,y); }
+  function start(){ if(!P||T.on) return; T.on=true; T.hits={}; T.n=0; T.ctxs=[]; ['sg-fg','sg-bg','sg-skyc'].forEach(function(id){ try{ var cv=document.getElementById(id), c=cv&&cv.getContext('2d'); if(c){ c.moveTo=mv; c.lineTo=ln; T.ctxs.push(c); } }catch(e){} }); T.tm=setTimeout(stop,60000); }
+  function stop(){ if(!T.on) return; T.on=false; clearTimeout(T.tm); T.ctxs.forEach(function(c){ try{ c.moveTo=om; c.lineTo=ol; }catch(e){} }); T.ctxs=[]; }
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('shiptrace',{ h:'/shiptrace on|off : who draws the basic ship shape outside the hangar hull swap', admin:true, run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0];
+      if(x==='on'){ start(); return 'tracing for 60 s on '+T.ctxs.length+' canvases: close the console and fly until the basic shape shows, then /shiptrace'; }
+      if(x==='off') stop();
+      var L=g('LOOK')||{}, ks=Object.keys(T.hits).sort(function(p,q){ return T.hits[q]-T.hits[p]; }).slice(0,6), src=[]; ks.forEach(function(k){ var m=/@(\d+:\d+)/.exec(k); if(m&&src.indexOf(m[1])<0) src.push(m[1]); });
+      return 'shiptrace '+(T.on?'ON':'off')+' · hull '+(L.b||'?')+' · skin '+(L.sk||'-')+' · basic-shape draws seen '+T.n+(L.b==='dart'?' (your hull IS the basic dart, so these are normal)':'')+'\n'+(ks.length?ks.map(function(k){ return '  x'+T.hits[k]+' '+k; }).join('\n'):'  nothing recorded')+(src.length?'\nnext: /hwatch src '+src.join(' ')+' then /hwatch srcout':''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('shiptrace: '+e); } })();
+</script>
+<script id="sg-almnew-js">
+/*SG_ALMNEW (b284): new Almanac sections, added through the Almanac's own appendix queue (SGALMCORE.parts). GEMILER: every ship type the game knows, drawn by the game's own drawer on a large hidden canvas and then cropped to the drawing, so big ships are no longer cut off; motherships the same way. Then tables for the border cities, the rim garden, the sky games, the events and the account features, and the work index by topic. /almnew reports; /almnew open opens the Almanac.*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var A=window.SGALMNEW={ shots:0, fails:0, pushed:0, lastErr:'' };
+  var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+  var R=function(s){ return { raw:s }; };
+  function tbl(h,rows){ return '<table><tr>'+h.map(function(x){ return '<th>'+esc(x)+'</th>'; }).join('')+'</tr>'+rows.map(function(r){ return '<tr>'+r.map(function(c){ return '<td>'+(c&&c.raw!=null?c.raw:esc(c))+'</td>'; }).join('')+'</tr>'; }).join('')+'</table>'; }
+  function shot(fn,w,h){ try{ var W=360, H=300, c=document.createElement('canvas'); c.width=W; c.height=H; var x=c.getContext('2d'); x.fillText=function(){}; x.strokeText=function(){}; x.save(); x.translate(W/2,H/2); try{ fn(x); }catch(e){ A.lastErr=String(e); } x.restore(); x.setTransform(1,0,0,1,0,0);
+    var d=x.getImageData(0,0,W,H).data, x0=W, y0=H, x1=-1, y1=-1; for(var j=0;j<H;j+=2){ for(var i=0;i<W;i+=2){ if(d[(j*W+i)*4+3]>24){ if(i<x0) x0=i; if(i>x1) x1=i; if(j<y0) y0=j; if(j>y1) y1=j; } } }
+    if(x1<0){ A.fails++; return ''; } x0=Math.max(0,x0-6); y0=Math.max(0,y0-6); x1=Math.min(W,x1+8); y1=Math.min(H,y1+8); var bw=x1-x0, bh=y1-y0, k=Math.min(2,(w-8)/bw,(h-8)/bh), o=document.createElement('canvas'); o.width=w; o.height=h; var y=o.getContext('2d'); y.fillStyle='#0b1016'; y.fillRect(0,0,w,h); y.drawImage(c,x0,y0,bw,bh,(w-bw*k)/2,(h-bh*k)/2,bw*k,bh*k); A.shots++;
+    return '<img src="'+o.toDataURL('image/png')+'" width="'+w+'" height="'+h+'" style="border:1px solid #2a3038;border-radius:4px">'; }catch(e){ A.fails++; A.lastErr=String(e); return ''; } }
+  function ships(){ var NT=g('NPCT')||{}, d=g('sgDrawNpc'), ks=Object.keys(NT), h='<p><a href="#new-world">world</a> · <a href="#new-acct">account</a> · <a href="#new-index">index</a></p>'; if(typeof d!=='function'||!ks.length) return h+'<p>The ship drawer is not reachable right now. Start a flight, then reopen the Almanac.</p>';
+    h+=tbl(['','id','name','hail'],ks.map(function(k){ var t=NT[k]||{}, n=t.n||[k,k], hl=t.h||[]; return [R(shot(function(x){ d(x,{ t:k, x:0, y:0, a:0, hp:t.hp||8, st:'in', age:3, hailed:true, vx:0, vy:0, lt:0, gr:0, cd:0 }); },150,104)),k,n[0]+' · '+n[1],(hl[0]||'')+(hl[1]?' · '+hl[1]:'')]; }));
+    var MSH=g('MSH')||[], m=g('msDraw'); if(typeof m==='function'&&MSH.length) h+='<h3>Ana gemiler · Motherships</h3>'+tbl(['','name','fighters','hull'],MSH.map(function(r,k){ return [R(shot(function(x){ m(x,{ k:k, x:0, y:0, hp:1, max:1, hit:0, age:3 }); },150,120)),r[0]+' · '+r[1],r[3]+' · '+r[6],String(r[5])]; }));
+    return h; }
+  function world(){ return '<h3>Sınır şehirleri · Border cities</h3><p>Two to four named cities on the rim of most systems (none in Selamlar). Asteroids and comets that reach a city damage it. Shooting them down near the city raises your standing.</p>'+tbl(['standing','name','from'],[['0','Yabancı · Stranger','start'],['25','Dost · Friend','protect the city'],['60','Müttefik · Ally',''],['90','Kahraman · Hero','']])+
+    '<h3>Kenar bahçesi · Rim garden (Argo & Günlük)</h3>'+tbl(['flower','English'],[['lale','tulip'],['papatya','daisy'],['gül','rose'],['gelincik','poppy'],['karanfil','carnation'],['lavanta','lavender']])+tbl(['bed shows','K does','you say'],[['empty soil','plants a seed (one tohum)','Tohum ektim.'],['blue drop','waters it, three waterings to bloom','Çiçeği suladım.'],['bloom','picks a bouquet and two seeds','Lale topladım.']])+'<p>Bouquets sell for 8 stardust at the port in the centre. A bloom a bee has visited gives two.</p>'+
+    '<h3>Gök oyunları · Sky games</h3>'+tbl(['game','how','levels'],[['Balonlar · balloons','shoot or touch one above the rim flowers: 5 points, 10 if the moon whispered it','one level per 8 pops; later balloons show only the English'],['Halkalar · rings','fly through them in order within 100 s','6, 10, 12, 18, 20 rings, then tens, hundreds, thousands'],['Hedefler · word targets','shoot the target with the right meaning','3, then 4, then 5 targets'],['Rasathane · observatory','K at the building north of the port','three slang quests, 12 notes on how slang forms']])+
+    '<h3>Olaylar · Events</h3>'+tbl(['event','what happens'],[['Fiil Fırtınası · verb storm','verbs drift in as real asteroids; one that touches a compatible word merges into a phrase'],['Fırtına kalıntısı · remnant','a merged phrase with a gold ring; pull it aboard within 60 s'],['Kara delik · black hole','needs the warp drive; pulls the ship through to a visited system'],['Kuyruklu yıldız · word comet','fly into it to keep the word; a missed word returns later'],['Yağmur ve şehir · shower and city','shoot the comets to protect the threatened city'],['Komşu isteği · neighbour request','once a day for regulars: deliver one word'],['Parti görevi · party quest','each member pulls one assigned word'],['Temalı hafta · themed week','words from one board visit every system'],['Kelime istilası · word invasion','a GM sets the words for every new asteroid for a set time']]); }
+  function acct(){ return tbl(['title','needs'],[['Kelime Avcısı · Word Hunter','50 phrases'],['Söz Ustası · Phrase Master','300 phrases'],['Gezgin · Traveller','5 systems'],['Kâşif · Explorer','15 systems'],['Sadık · Devoted','7-day streak'],['Ateş Kalpli · Fire-hearted','30-day streak']])+tbl(['feature','command','note'],[['Pilot card','/card','a picture to save; nothing is uploaded'],['Daily streak','/streak','first flight each day; a small material reward'],['Who sees you','/visible all|off','your ship colour and name, or nothing'],['Squad invites','/squad','by e-mail, with a join link'],['Age group','/consent','under 18: speed-chat phrases only'],['Support','/report','bug, player, word fix, message a GM']]); }
+  function index(){ var X=window.SGINDEX; if(!X||!X.IDX) return '<p>index module not loaded</p>'; return X.IDX.map(function(gp){ return '<h3>'+esc(gp.t)+'</h3>'+tbl(['command','what it does'],gp.e.map(function(e){ return ['/'+e.c,e.d]; })); }).join(''); }
+  var PARTS=[['new-ships','Gemiler <small>Ships, framed to fit</small>',ships],['new-world','Yeni dünya <small>cities, garden, sky games, events</small>',world],['new-acct','Hesap <small>titles and account features</small>',acct],['new-index','Dizin <small>work index by topic</small>',index]];
+  var tries=0, pr=setInterval(function(){ try{ var C=window.SGALMCORE; if(!C||!Array.isArray(C.parts)){ if(++tries>240) clearInterval(pr); return; } clearInterval(pr); PARTS.forEach(function(p){ if(C.parts.some(function(q){ return q&&q.id===p[0]; })) return; C.parts.push({ id:p[0], title:p[1], html:p[2] }); A.pushed++; }); }catch(e){ clearInterval(pr); A.lastErr=String(e); } },500);
+  var t2=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++t2>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('almnew',{ h:'/almnew [open] : new Almanac sections and the framed ship gallery', admin:true, run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x==='open'){ try{ window.SGALMANAC.open(); return 'Almanac open: scroll to the end for Gemiler, Yeni dünya, Hesap, Dizin'; }catch(e){ return 'could not open the Almanac: '+e; } } var NT=g('NPCT')||{};
+      return 'almnew · almanac core '+(window.SGALMCORE?'found':'NOT FOUND')+' · sections added '+A.pushed+'/'+PARTS.length+' · ship types known '+Object.keys(NT).length+' ['+Object.keys(NT).join(', ')+'] · pictures made '+A.shots+' · blank '+A.fails+(A.lastErr?' · last error '+A.lastErr:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('almnew: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
