@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none';">
-<title>Türkçe Molekül</title>
-<script id="sg-early-js">
+<title>Türkçe Asteroid</title>
+<script id="sg-early-js" type="text/plain">
 /*SG_EARLY (b278): records what the page shows while it loads, to find where the first-screen title comes from. For 9 s it notes every piece of text containing Turk or Aster (with its element and markup) and what sits at the centre of the screen. Read it with /firstscreen.*/
 (function(){ if(window.SGEARLY) return; var E=window.SGEARLY={ t0:Date.now(), log:[], seen:{}, n:0, title0:'' }, RX=/t(\u00fc|u)rk|aster/i;
   function path(el){ if(!el||!el.nodeName) return '?'; var s=el.nodeName.toLowerCase(); if(el.id) s+='#'+el.id; else if(el.className&&typeof el.className==='string') s+='.'+el.className.split(/\s+/)[0]; return s; }
@@ -840,7 +840,7 @@
   </div>
 
   <header>
-    <h1 id="header-title">Türkçe Molekül ⚛</h1>
+    <h1 id="header-title">Türkçe Asteroid ⚛</h1>
   </header>
 
   <div id="hint">✨ sürükle &amp; birleştir — drag to combine, or press &amp; hold a combined piece to break it apart again</div>
@@ -31289,7 +31289,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.188', B=278, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.189', B=279, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -40342,7 +40342,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('ticker2: '+e); } })();
 </script>
-<script id="sg-titlefix-js">
+<script id="sg-titlefix-js" type="text/plain">
 /*SG_TITLEFIX (b277): the first screen after a refresh (the phrase-of-the-day splash, #potd) showed "Turk Asteroid" with the "ce" missing. The exact spelling could not be found in the file, so this corrects it on the page: any text on the splash or the page, and the tab title, that reads T\u00fcrk Asteroid (any case, u or \u00fc, plain or non-breaking space) becomes T\u00fcrk\u00e7e Asteroid. It also keeps what the splash said and its first 400 characters of markup, so /titlefix can show where the title really comes from. Runs at load and again after 0.3 s and 1.5 s.*/
 (function(){ 'use strict'; try {
   var T=window.SGTITLEFIX={ fixed:0, seen:'', html:'', where:[], err:'' };
@@ -40380,6 +40380,20 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     E.cmd('firstscreen',{ h:'/firstscreen : what the page showed while loading (title hunt)', admin:true, run:function(){ var X=window.SGEARLY; if(!X) return 'the early recorder is not in this page'; return 'first screen \u00b7 scans '+X.n+' \u00b7 tab title at load "'+X.title0+'"'+(X.err?' \u00b7 err '+X.err:'')+'\n'+(X.log.join('\n')||'nothing recorded'); } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('lexcycle: '+e); } })();
+</script>
+<script id="sg-warplog-js">
+/*SG_WARPLOG (b279): finds out why the ship changes star system when you did not ask. Every system load is recorded with where you were, where you went, the game state and the code that asked for it (the loader sgLoad is wrapped in Script 1 through SGAPI.run). /warplog shows the last 12. Black holes: for 20 s after any system load a black hole on the field is removed, so a portal can never fire right after you arrive or chain into another one; /warplog holes off removes every black hole as soon as it appears (no portals at all), /warplog holes on brings them back (saved on this device).*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var W=window.SGWARPLOG={ log:[], wrap:'pending', holes:localStorage.getItem('sg_holes')!=='0', grace:0, cleared:0, t0:Date.now(), err:'' };
+  W.note=function(i,stack){ try{ var C=g('CATEGORIES')||[], S=g('S'), to=C[i]?C[i].id:String(i), fr=String(stack).split('\n').slice(2,7).map(function(l){ return l.replace(/^\s*at\s+/,'').replace(/https?:\/\/[^\s)]*\//g,'').trim(); }).filter(Boolean).join(' < ').slice(0,300); W.log.push(Math.round((Date.now()-W.t0)/1000)+'s '+((S&&S.sys&&S.sys.id)||'-')+' -> '+to+' (state '+((S&&S.state)||'?')+') asked by '+(fr||'?')); if(W.log.length>12) W.log.shift(); W.grace=Date.now()+20000; }catch(e){ W.err=String(e); } };
+  setInterval(function(){ try{ var BG=window.SGWEATHERBG; if(!BG||!BG.hole) return; if(!W.holes||Date.now()<W.grace){ BG.hole=null; W.cleared++; } }catch(e){} },300);
+  var CODE="(function(){ if(sgLoad.__wl) return 'dup'; var o=sgLoad; sgLoad=function(i,op){ try{ var W=window.SGWARPLOG; if(W&&W.note) W.note(i,String(new Error().stack||'')); }catch(e){} return o.apply(this,arguments); }; sgLoad.__wl=1; return 'ok'; })()";
+  var tt=0, tq=setInterval(function(){ try{ var E=window.SGENG, A=window.SGAPI; if(!E||!A||!A.run||typeof A.get('sgLoad')!=='function'){ if(++tt>120){ clearInterval(tq); W.wrap='sgLoad not reachable'; } return; } clearInterval(tq); var was=E.role; try{ E.role='admin'; W.wrap=String(A.run(CODE)); }finally{ E.role=was; } }catch(e){ clearInterval(tq); W.wrap='fail '+e; } },700);
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('warplog',{ h:'/warplog | holes on|off : why the ship changed star system, and the black-hole portal switch', run:function(a){ var x=Array.isArray(a)?a:String(a||'').split(/\s+/); if(x[0]==='holes'&&(x[1]==='on'||x[1]==='off')){ W.holes=x[1]==='on'; try{ localStorage.setItem('sg_holes',W.holes?'1':'0'); }catch(e){} } return 'warp log \u00b7 loader wrap '+W.wrap+' \u00b7 black holes '+(W.holes?'on':'OFF')+' \u00b7 holes removed '+W.cleared+(W.err?' \u00b7 err '+W.err:'')+'\n'+(W.log.join('\n')||'no system loads recorded yet'); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('warplog: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
