@@ -31289,7 +31289,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.197', B=287, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.198', B=288, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -40648,9 +40648,28 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     out.push('wider than the screen or cut off: '+(bad.join(' \u00b7 ')||'none')); return out.join('\n'); }
   var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
     E.cmd('phonecheck',{ h:'/phonecheck in <seconds>, then /phonecheck out : what receives touches on the phone controls', admin:true, run:function(a){ var w=Array.isArray(a)?a:String(a||'').split(/\s+/).filter(Boolean); if(w[0]==='out') return P.out||'nothing recorded yet: /phonecheck in 6, close the console, wait, then /phonecheck out'; if(w[0]==='in'){ var s=Math.max(1,Math.min(30,parseInt(w[1],10)||6)); P.out=''; setTimeout(function(){ try{ P.out=scan(); }catch(e){ P.out='scan failed: '+e; } },s*1000); return 'scanning in '+s+' s: close the console and hold the game in play, then /phonecheck out'; } return scan(); } });
-    E.cmd('phonepass',{ h:'/phonepass off|on : phone layout fixes (short atmosphere pill, chat log lets touches through, roster chip moved)', admin:true, run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x==='off'||x==='on'){ P.on=x==='on'; css.disabled=!P.on; } return 'phonepass '+(P.on?'on':'off'); } });
+    E.cmd('phonepass',{ h:'/phonepass off|on : phone layout fixes (short atmosphere pill, chat log lets touches through, roster chip moved)', admin:true, run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x==='off'||x==='on'){ P.on=x==='on'; css.disabled=!P.on; try{ window.SGPHONEPASS2.set(P.on); }catch(e){} } return 'phonepass '+(P.on?'on':'off')+(window.SGPHONEPASS2?' \u00b7 '+window.SGPHONEPASS2.report():''); } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('phonepass: '+e); } })();
+</script>
+<script id="sg-phonepass2-js">
+/*SG_PHONEPASS2 (b288): second phone pass, from two screenshots and /phonecheck. (1) The green arrow (#sg-pchev, the older command bar) did nothing beside the white one that works: hidden on the touch layout. (2) The hamburger in the right button column did nothing: it now opens the star systems panel, which is lifted above the top cards. (3) The score card is rebuilt by the HUD about 11 times a second while the touch layout keeps a moved copy, and the copies sat 2 px apart: every copy now gets one fixed box, so they overlap exactly. (4) Notices sat on the PULL button and the joystick: on touch they show just above the definition box. (5) #sg-cp ran off the right edge: clamped to the screen. Switched with /phonepass off|on.*/
+(function(){ 'use strict'; try {
+  var H=window.SGPHONEPASS2={ on:true, opens:0, last:0 };
+  var css=document.createElement('style'); css.id='sg-phonepass2-css';
+  css.textContent=['html body.tch.tv2.sg-on #sg-pchev,html body.tch.tv2.sg-on #sg-pbar{display:none!important}',
+    'html body.tch.tv2 #sg-tr{position:fixed!important;left:194px!important;right:auto!important;top:62px!important;bottom:auto!important;width:calc(100vw - 250px)!important;min-width:0!important;max-width:none!important;height:62px!important;overflow:hidden!important;box-sizing:border-box!important;margin:0!important;transform:none!important}',
+    'html body.tch.sg-on:not(.sg-menu) #toast{top:auto!important;bottom:calc(256px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}',
+    'html body.tch #sg-cp{left:8px!important;right:auto!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box!important}',
+    'html body.tch #cat-panel.open{z-index:70!important}'].join('');
+  document.head.appendChild(css);
+  H.set=function(v){ H.on=!!v; css.disabled=!H.on; };
+  H.report=function(){ var n=document.querySelectorAll('[id="sg-tr"]').length, p=document.getElementById('cat-panel'); return 'score cards on the page '+n+' \u00b7 star systems opened from the menu button '+H.opens+' \u00b7 panel '+(p?(p.classList.contains('open')?'open':'closed'):'NOT FOUND')+' \u00b7 systems button '+(document.getElementById('cat-bar-btn')?'found':'NOT FOUND'); };
+  function ham(t){ var k=t&&t.closest&&t.closest('#sg-tvcol .k'); return k&&(k.textContent||'').trim()==='\u2630'?k:null; }
+  function openSys(){ var b=document.getElementById('cat-bar-btn'), p=document.getElementById('cat-panel'), was=!!(p&&p.classList.contains('open')); try{ if(b) b.click(); }catch(e){} if(p&&p.classList.contains('open')===was) p.classList.toggle('open'); H.opens++; }
+  document.addEventListener('pointerdown',function(e){ if(!H.on||!ham(e.target)) return; try{ e.preventDefault(); }catch(x){} e.stopImmediatePropagation(); H.last=Date.now(); openSys(); },true);
+  ['touchstart','pointerup','touchend','mousedown','mouseup','click'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(!H.on||Date.now()-H.last>900||!ham(e.target)) return; e.stopImmediatePropagation(); if(ev==='click'){ try{ e.preventDefault(); }catch(x){} } },true); });
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('phonepass2: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
