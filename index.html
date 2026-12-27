@@ -31303,7 +31303,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.219', B=309, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.220', B=310, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -41353,7 +41353,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   document.addEventListener('click',function(e){ try{ if(e.target&&e.target.closest&&e.target.closest('#sg-gd')) setTimeout(M.paint,0); }catch(x){} },true);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('guidemerge2: '+e); } })();
 </script>
-<script id="sg-typebar309-js">
+<script type="text/plain" id="sg-typebar309-js">
 /* typebar309 · b309 · phone typing bar that stands in for chat text boxes, so the game box never takes focus. Built blind, untested. */
 (function(){
 'use strict';
@@ -41463,7 +41463,7 @@ W.__sg309={panel:panel,reg:reg,mk:mk,btn:btn,tag:tag,trail:trail,coarse:coarse};
 reg('typebar','phone typing bar: /typebar · on · off · all · chat · cover · force · add <word> · reset',cmd);
 })();
 </script>
-<script id="sg-boxmove309-js">
+<script type="text/plain" id="sg-boxmove309-js">
 /* boxmove309 · b309 · tap a HUD box, then move it up or down. Held by a style-sheet rule with important, so no script fights over it. Built blind, untested. */
 (function(){
 'use strict';
