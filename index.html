@@ -31303,7 +31303,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.220', B=310, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.221', B=311, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -41082,7 +41082,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
 /*SG_TASKS (b301): the running work list, kept in the file and updated with every build. Three states: OPEN (needs work or a paste), CHECK (built, waiting for a test) and DONE (recent). /tasks shows OPEN and CHECK; /tasks all adds DONE; /tasks <word> searches; /tasks md downloads TASKS.md. Also a TASKS tab in the engine console. EDIT ME: the LIST below. Also here: the radars, the tray and the pilots chip hide while a star system menu is open (gate dial, the systems panel, the phone picker).*/
 (function(){ 'use strict'; try {
   var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
-  var BUILD=307, LIST=[
+  var BUILD=311, LIST=[
   ['CHECK','guide','Player guide on the launch screen (REHBER): goal, story, characters, controls, learning path, universe, events','read it and correct the story text'],
   ['CHECK','phone','Chat box docks high while the text box has focus; gate dial sits lower; pause menu no longer covered by the quest window','type in the chat, dial a gate, open the pause menu'],
   ['CHECK','phone','Gate dial: the top cards hide while dialling; quest, promotion trial and dialogue windows on the top layer','dial a gate on the phone'],
@@ -41090,7 +41090,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['CHECK','copilot','Co-pilot asks you to repeat a destroyed word aloud, more often for new words','/repeat test'],
   ['CHECK','story','Gönül attacks in the Star Cradle when you go there before the engagement','/gonulraid test, then paste /gonulraid'],
   ['CHECK','race','Race tracks and signs no longer show in the timeline system','fly there'],
-  ['CHECK','phone','Co-pilot box kept on screen','/repeat test on the phone, then /repeat'],
+  ['OPEN','phone','Co-pilot box sits at the top of the screen on the phone, hard to read','it was not on screen in the b310 capture: /repeat test, then while the box shows /uiat top in 6 and /uiat out'],
   ['OPEN','timeline','Timeline system: its own experience built on the history events','the events are not in the texts: paste /timeprobe, /s1src find tap a bubble, /s1src fn ztDraw'],
   ['CHECK','hud','Dialogue portrait holds its picture when the speaker moves away','talk to a moving bot'],
   ['CHECK','hud','Hull, score and computer windows gone after the Gönül story: a watchdog restores them','when it happens paste /hudcheck'],
@@ -41100,7 +41100,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['CHECK','race','Grand Prix: racers from a roster, spectators outside the track, gold and green edge lines, sign above the start','run one Grand Prix'],
   ['CHECK','graphics','Star Cradle: one cloud body, cloud rim, dust streaks removed','/nebcloud gain 0.6 dims it'],
   ['CHECK','graphics','New-born star stays where it was born','/nebula birth, then fly away'],
-  ['OPEN','phone','Chat flickers while the text box is focused','b307 docks the box before the keyboard opens; if it still jumps: /chatflick, tap the text box and type, /chatflick out'],
+  ['OPEN','phone','Chat flickers while the text box is focused','b310 log: while typing the box jumps between top 6 and top 60 several times a second with the layout classes steady; tvchat2 sets the 6, the writer of the 60 is not found yet: paste /modsrc list tv-kb, /modsrc list chatflick and /uifind sg-comm'],
   ['OPEN','phone','Chat window blank in the touch layout','b300 keeps the text inside the window; if still blank paste /pass300'],
   ['OPEN','story','Start-menu system choice against the resume jump','after picking a system and launching paste /startpick'],
   ['OPEN','graphics','Candle shape following the ship in the children\u2019s texts system','neither hide removed it: attach a screenshot of it and paste /comet'],
