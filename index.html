@@ -4255,7 +4255,7 @@
       ],
     },
     {
-      id: 'flirt', name: 'Aşk & Argo (18+)', en: 'Love & Slang (18+)',
+      id: 'flirt', name: 'Aşk & Argo', en: 'Love & Slang (18+)',
       particles: [
         { id:'kahretsin', tr:'Kahretsin', en:'Damn it', tag:'slang' },
         { id:'lanet', tr:'lanet', en:'curse / damn', tag:'slang' },
@@ -8618,7 +8618,7 @@ document.getElementById('bld-speak').addEventListener('click', () => {
       { h:'🌍 Context', p:'Symptoms are described as noun-noun compounds, not adjectives — "baş ağrısı" (headache) literally reads "head\'s-ache," the same compounding pattern across nearly every ailment.' },
       { h:'✨ Sound more fluent', p:'Stack color + length + type adjectives before hair or eyes for a natural physical description — "kısa, kahverengi, düz saç" reads like a real description, not a vocabulary drill.' },
     ]},
-    { title: 'Aşk & Argo (18+)', catTag: 'Love & Slang', blocks: [
+    { title: 'Aşk & Argo', catTag: 'Love & Slang', blocks: [
       { h:'📐 Grammar', p:'Turkish reaches for physical/idiomatic verbs to describe falling for someone — "tutulmak" (to get caught) and "yanmak" (to burn) both mean "to fall for someone," the same figurative logic English uses with "caught feelings" or "burning for someone."' },
       { h:'🌍 Context', p:'Endearments (aşkım, tatlım, bebeğim) are just regular possessive-suffix nouns repurposed as terms of address — the grammar is identical to "evim" (my house); only the emotional register changes.' },
       { h:'✨ Sound more fluent', p:'Real affection often sounds understated rather than dramatic — "Aşkım, nasılsın?" said casually carries more genuine warmth in practice than an overwrought declaration.' },
@@ -31303,7 +31303,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.230', B=320, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.231', B=321, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -39836,7 +39836,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   function names(){ var E=window.SGENG, C=E&&E.cmds; if(!C) return []; var adm=false; try{ adm=!!(E.can&&E.can('*')); }catch(e){} return Object.keys(C).filter(function(k){ var c=C[k]; return c&&(adm||!c.admin); }).sort(); }
   function help(n){ try{ var c=window.SGENG.cmds[n]; return String((c&&c.h)||'').slice(0,160); }catch(e){ return ''; } }
   function hide(){ box.style.display='none'; D.list=[]; }
-  function place(inp){ var r=inp.getBoundingClientRect(), w=Math.min(innerWidth-16,Math.max(280,r.width)); var doc=inp.closest('#sg-doc')||document.body; if(box.parentNode!==doc||doc.lastChild!==box) doc.appendChild(box); box.style.setProperty('position','fixed','important'); box.style.setProperty('z-index','2147483647','important'); box.style.setProperty('background','#070d10','important'); box.style.maxHeight=Math.max(120,Math.min(Math.round(innerHeight*.6),Math.round(r.top>innerHeight/2?r.top-12:innerHeight-r.bottom-12)))+'px'; box.style.width=w+'px'; box.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px'; if(r.top>innerHeight/2){ box.style.top='auto'; box.style.bottom=(innerHeight-r.top+4)+'px'; } else { box.style.bottom='auto'; box.style.top=(r.bottom+4)+'px'; } }
+  function place(inp){ var r=inp.getBoundingClientRect(), w=Math.min(innerWidth-16,Math.max(280,r.width)); var doc=inp.closest('#sg-doc')||document.body; if(box.parentNode!==doc||doc.lastChild!==box) doc.appendChild(box); box.style.setProperty('position','fixed','important'); box.style.setProperty('z-index','2147483647','important'); box.style.setProperty('background','#070d10','important'); box.style.maxHeight=Math.max(120,Math.min(Math.round(innerHeight*.6),Math.round(r.top>innerHeight/2?r.top-12:innerHeight-r.bottom-12)))+'px'; box.style.width=w+'px'; box.style.display='block'; box.style.right='auto'; box.style.bottom='auto'; box.style.left='0px'; box.style.top='0px'; var o=box.getBoundingClientRect(), x=Math.max(8,Math.min(r.left,innerWidth-w-8)), y=r.top>innerHeight/2?r.top-4-o.height:r.bottom+4; y=Math.max(4,Math.min(y,innerHeight-o.height-4)); box.style.left=(x-o.left)+'px'; box.style.top=(y-o.top)+'px'; }
   var MC=null, MT=0;
   function mods(){ if(MC&&Date.now()-MT<5000) return MC; var seen={}, NM=(window.SGTASKS&&SGTASKS.NAMES)||[]; MC=[]; Array.prototype.forEach.call(document.querySelectorAll('script[id]'),function(x){ var n=x.id.replace(/^sg-|-js$/g,''); if(seen[n]) return; seen[n]=1; var t=x.textContent||'', k=/\/\*\s*SG_[A-Z0-9_]+[^:*]{0,40}:\s*([^*]{0,120})/.exec(t.slice(0,400)), at=NM.filter(function(r){ return r[2].indexOf(x.id)>=0; }).map(function(r){ return r[0]+' '+r[1]; }).join(', '); MC.push({ v:n, more:true, len:t.length, d:(t.length/1024).toFixed(1)+'K'+(x.type==='text/plain'?' (retired)':'')+(at?' \u00b7 '+at:'')+(k?' \u00b7 '+k[1].trim():'') }); }); MC.sort(function(a,b){ return a.v<b.v?-1:1; }); MT=Date.now(); return MC; }
   function opts(cmd){ var c=window.SGENG.cmds[cmd], h=String((c&&c.h)||''), out=[], i=h.indexOf('/'+cmd); if(i<0) return out; var add=function(v,more){ if(v&&!/^(then|and|or|the|to|a|in|for|type|wait)$/.test(v)&&!out.some(function(o){ return o.v===v; })) out.push({ v:v, more:!!more, d:'option' }); }; var u=h.slice(i).split(' : ')[0].replace(/\([^)]*\)/g,' '); u.replace(/[\[\]]/g,' ').split('|').forEach(function(seg){ var t=(seg.split('/'+cmd).join(' ').trim().split(/\s+/)[0]||'').replace(/[,;.]+$/,''); if(/^[a-z][a-z0-9_-]*$/.test(t)) add(t,/[<"]/.test(seg)); }); var re=new RegExp('/'+cmd.replace(/[^a-z0-9_-]/gi,'')+'[ ]+([a-z][a-z0-9_-]*)','g'), m; while((m=re.exec(u))) add(m[1],false); return out; }
@@ -39859,7 +39859,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
     if(!L.length&&!use){ hide(); return; }
     if(head) row('/'+head,use,'sg-dfr sg-dfu');
     L.forEach(function(it,i){ row(it.v,it.d,'sg-dfr'+(i===D.sel?' on':'')).addEventListener('click',function(){ fill(it); }); });
-    place(inp); box.style.display='block'; var on=box.querySelector('.on'); if(on) on.scrollIntoView({ block:'nearest' }); }
+    place(inp); box.style.display='block'; var on=box.querySelector('.on'); if(on&&on.offsetTop+on.offsetHeight>box.clientHeight) box.scrollTop=on.offsetTop+on.offsetHeight-box.clientHeight; }
   box.addEventListener('mousedown',function(e){ e.preventDefault(); }); box.addEventListener('pointerdown',function(e){ e.stopPropagation(); }); box.addEventListener('click',function(e){ e.stopPropagation(); });
   function fill(it){ if(!cur||!it) return; cur.value=it.val; D.fills++; try{ cur.dispatchEvent(new Event('input',{ bubbles:true })); }catch(e){} try{ cur.focus(); cur.setSelectionRange(cur.value.length,cur.value.length); }catch(e){} show(cur); }
   document.addEventListener('input',function(e){ if(isIn(e.target)){ D.inp=true; show(e.target); } },true);
@@ -41101,7 +41101,8 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
 /*SG_TASKS (b301): the running work list, kept in the file and updated with every build. Three states: OPEN (needs work or a paste), CHECK (built, waiting for a test) and DONE (recent). /tasks shows OPEN and CHECK; /tasks all adds DONE; /tasks <word> searches; /tasks md downloads TASKS.md. Also a TASKS tab in the engine console. EDIT ME: the LIST below. Also here: the radars, the tray and the pilots chip hide while a star system menu is open (gate dial, the systems panel, the phone picker).*/
 (function(){ 'use strict'; try {
   var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
-  var BUILD=320, LIST=[
+  var BUILD=321, LIST=[
+  ['OPEN','story','Gönül’s chat box spreads across the whole screen','while it shows: /uiat top in 6, then /uiat out'],
   ['CHECK','doctor','Boot Doctor typing suggestions: every command, then its options and live lists (module names after /modsrc and /modsrc list)','in the Doctor type /, then /modsrc list and /tasks with a space after each'],
   ['OPEN','admin','Engine console: document every admin tool in the existing admin command tab and check each one works; console and engine map need different icons (both use the gear)','admin bar buttons are in /index (tick = command registered), icons now differ (console screen, engine map gear); next: press each button'],
   ['CHECK','hud','Full-width − bars at the top: their style sheet was disabled in b107, deskfix now styles them and restores window minimise on desktop (replaces the older open entry)','desktop: small − on cargo, materials and quests, press one and reopen from the bar; phone: no bars'],
@@ -41115,7 +41116,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['CHECK','phone','Co-pilot box beside the ship on the phone, kept inside the screen','b313: on touch the main script (ui hook copilot-bubble, element #sg-cp) measures the board and the sg-fg canvas and centres the box over the ship, inside the screen; the pin in sg-repeat-js is retired. On the phone: /repeat test, look, then paste /repeat'],
   ['OPEN','timeline','Timeline system: its own experience built on the history events','the events are not in the texts: paste /timeprobe, /s1src find tap a bubble, /s1src fn ztDraw'],
   ['CHECK','hud','Dialogue portrait holds its picture when the speaker moves away','talk to a moving bot'],
-  ['CHECK','hud','Hull, score and computer windows disappear: the sweep in sg-agegate-js was hiding #sg-hud; b320 makes it skip the HUD: check /hudcheck in Aşk & Argo and paste /modsrc agegate','when it happens paste /hudcheck'],
+  ['DONE','hud','Hull, score and computer windows disappear: the sweep in sg-agegate-js was hiding #sg-hud; fixed in b320, the sweep now skips the HUD','when it happens paste /hudcheck'],
   ['CHECK','hud','Mothership sentence window on desktop (it was still on the hidden list)','/mslesson reveal'],
   ['CHECK','hud','Red equipment warning: tap or click it to hide it for a minute','tap the banner'],
   ['CHECK','graphics','Star Cradle: clouds and rim cloud drawn below the word asteroids; pad buildings and rim art hidden there','/pass303'],
