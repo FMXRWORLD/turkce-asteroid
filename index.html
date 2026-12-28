@@ -31303,7 +31303,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.234', B=324, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.235', B=325, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -35349,7 +35349,7 @@ setInterval(function(){ try{ if(document.body.classList.contains('tch')) return;
   var SKIP = /^(sg-doc|sg-ov|sg-comm|sg-chat|sg-qw|sg-qd|sg-tl|sg-tr|sg-bl|sg-inv2|sg-secdoc|sg-news|sg-mnu|sg-ec|toolbar)$/;
   function inSkip(el){ var e = el; for (var i = 0; i < 8 && e && e !== document.body; i++){ if (SKIP.test(e.id || '') || /toast|overlay|panel|menu/i.test(e.className || '')) return true; e = e.parentElement; } return false; }
   function positioned(el){ var e = el; for (var i = 0; i < 4 && e && e !== document.body; i++){ var cs = getComputedStyle(e); if (cs.position === 'fixed' || cs.position === 'absolute') return e; e = e.parentElement; } return null; }
-  function find(){ P.scans++; var all = document.body.querySelectorAll('div,span,b,i,em,small'); for (var i = 0; i < all.length; i++){ var el = all[i]; if (el.children.length > 2) continue; var t = (el.textContent || '').trim(); if (!t || t.length > 90 || !RX.test(t)) continue; if (inSkip(el)) continue; var r = el.getBoundingClientRect(); if (r.width < 30 || r.height < 8 || r.width > innerWidth*.9) continue; var box = positioned(el); if (!box) continue; return box; } return null; }
+  function find(){ P.scans++; var all = document.body.querySelectorAll('div,span,b,i,em,small'); for (var i = 0; i < all.length; i++){ var el = all[i]; if (el.children.length > 2) continue; var t = (el.textContent || '').trim(); if (!t || t.length > 90 || !RX.test(t)) continue; if (inSkip(el)) continue; var r = el.getBoundingClientRect(); if (r.width < 30 || r.height < 8 || r.width > innerWidth*.9) continue; var box = positioned(el); if (!box || box.offsetHeight > 60 || box.offsetWidth > 460 || (box.textContent || '').trim().length > 90) continue; /*b325: a pill is small; words such as konuk or guest inside the phrasebook pinned the whole drawer*/ return box; } return null; }
   var lastScan = 0;
   function tick(){ try { if (!P.el || !P.el.isConnected){ var now = Date.now(); if (now - lastScan < 2000) return; lastScan = now; P.el = find(); if (!P.el) return; }
     var el = P.el, hdr = document.getElementById('board'), top = 2; try { if (hdr){ var hr = hdr.getBoundingClientRect(); top = Math.max(2, Math.round(hr.top) + 2); } } catch(e){}
@@ -41101,8 +41101,8 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
 /*SG_TASKS (b301): the running work list, kept in the file and updated with every build. Three states: OPEN (needs work or a paste), CHECK (built, waiting for a test) and DONE (recent). /tasks shows OPEN and CHECK; /tasks all adds DONE; /tasks <word> searches; /tasks md downloads TASKS.md. Also a TASKS tab in the engine console. EDIT ME: the LIST below. Also here: the radars, the tray and the pilots chip hide while a star system menu is open (gate dial, the systems panel, the phone picker).*/
 (function(){ 'use strict'; try {
   var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
-  var BUILD=324, LIST=[
-  ['OPEN','hud','Phrasebook drawer stays open and its close button does nothing','an inline !important position holds it; paste /hudcheck drawer, then /hwatch src with its number and /hwatch srcout'],
+  var BUILD=325, LIST=[
+  ['CHECK','hud','Phrasebook drawer stayed open: sg-worldpill2-js took it for the shared-field pill and pinned it (fixed b325)','open and close the phrasebook, then /worldpill'],
   ['OPEN','story','Gönül’s chat box spreads across the whole screen','while it shows: /uiat top in 6, then /uiat out'],
   ['CHECK','doctor','Boot Doctor typing suggestions: every command, then its options and live lists (module names after /modsrc and /modsrc list)','in the Doctor type /, then /modsrc list and /tasks with a space after each'],
   ['OPEN','admin','Engine console: document every admin tool in the existing admin command tab and check each one works; console and engine map need different icons (both use the gear)','admin bar buttons are in /index (tick = command registered), icons now differ (console screen, engine map gear); next: press each button'],
@@ -41189,6 +41189,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['Age gate sweeper (hid the HUD)','sweep \u00b7 A.hidden \u00b7 A.accepted','sg-agegate-js'],
   ['Boot Doctor window','#sg-doc \u00b7 #sg-doc-in \u00b7 #sg-doc-out \u00b7 SGDOC','sg-doctor-js'],
   ['Phrasebook drawer','#drawer \u00b7 #drawer-close \u00b7 #book-fab','main script'],
+  ['Shared-field pill (found by its text)','SGWORLDPILL2 \u00b7 /worldpill','sg-worldpill2-js'],
   ['Work list and this table','SGTASKS · /tasks · /tasks names','sg-tasks-js']];
   function namesText(){ return 'NAMES · b'+BUILD+'\n'+NAMES.map(function(r){ return '  '+r[0]+' | '+r[1]+' | '+r[2]; }).join('\n'); }
   function namesHtml(){ return '<div class="note">Ids and names already found, and the module that owns them. EDIT ME: NAMES in sg-tasks-js.</div>'+NAMES.map(function(r){ return '<div class="r"><em style="min-width:120px">'+esc(r[0])+'</em><b style="white-space:normal">'+esc(r[1])+' <span style="color:#ffb347">→ '+esc(r[2]).replace(/sg-([a-z0-9-]+)-js/g,'/modsrc $1')+'</span></b></div>'; }).join(''); }
