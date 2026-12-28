@@ -31303,7 +31303,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.235', B=325, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.236', B=326, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -38936,16 +38936,19 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
       var cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0) continue;
       var tx=own(el), pos=cs.position; if(!tx&&pos!=='fixed'&&pos!=='absolute'&&tg!=='CANVAS') continue;
       rows.push({ el:el, r:r, tx:tx, pos:pos, z:cs.zIndex, pe:cs.pointerEvents }); }
-    rows.sort(function(a,b){ return (a.r.top-b.r.top)||(a.r.left-b.r.left); }); return rows.slice(0,max||36); };
-  U.fmt=function(rows,label){ var L=['uiat '+label+' \u00b7 '+rows.length+' element(s) \u00b7 screen '+innerWidth+'x'+innerHeight+' \u00b7 body.'+((document.body.className||'-').trim().split(/\s+/).join('.'))]; rows.forEach(function(o,i){ var r=o.r; L.push(i+' '+path(o.el)+' | "'+o.tx.slice(0,40)+'" | at '+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' | '+o.pos+' z'+o.z+(o.pe==='none'?' pe-none':'')+' | '+(refs(o.el)||'-')); }); L.push('read the module named in the last column: /modsrc <name>'); return L.join('\n'); };
+    var groups={}, kept=[]; rows.forEach(function(o){ var k=path(o.el)+'|'+o.tx+'|'+o.pos, h=groups[k]; if(!h){ o.n=1; o.x2=o.r.right; o.y2=o.r.bottom; groups[k]=o; kept.push(o); return; } h.n++; h.x2=Math.max(h.x2,o.r.right); h.y2=Math.max(h.y2,o.r.bottom); if(o.r.width*o.r.height>h.r.width*h.r.height){ h.el=o.el; h.r=o.r; h.z=o.z; h.pe=o.pe; } });
+    kept.sort(U.big?function(a,b){ return b.r.width*b.r.height-a.r.width*a.r.height; }:function(a,b){ return (a.r.top-b.r.top)||(a.r.left-b.r.left); }); return kept.slice(0,max||60); };
+  U.fmt=function(rows,label){ var L=['uiat '+label+' \u00b7 '+rows.length+' element(s) \u00b7 screen '+innerWidth+'x'+innerHeight+' \u00b7 body.'+((document.body.className||'-').trim().split(/\s+/).join('.'))]; rows.forEach(function(o,i){ var r=o.r; L.push(i+' '+path(o.el)+' | "'+o.tx.slice(0,40)+'" | at '+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+(o.n>1?' \u00d7'+o.n+' alike, reaching '+Math.round(o.x2)+','+Math.round(o.y2):'')+' | '+o.pos+' z'+o.z+(o.pe==='none'?' pe-none':'')+' | '+(refs(o.el)||'-')); }); L.push('read the module named in the last column: /modsrc <name>'); return L.join('\n'); };
   var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
-    E.cmd('uiat',{ h:'/uiat [top|bottom|<x> <y>] [in <seconds>] | out : what is on screen in a region (also things hidden under others)', run:function(a){ var s=(Array.isArray(a)?a.join(' '):typeof a==='string'?a:(a&&(a.args||a.arg||a.text||a.rest))||'').trim(), w=s?s.split(/\s+/):[]; if(w[0]==='out') return U.out||'nothing captured yet: /uiat top in 6';
+    E.cmd('uiat',{ h:'/uiat [top|bottom|big|<x> <y>] [in <seconds>] | out : what is on screen in a region; big lists boxes covering a tenth of the screen or more', run:function(a){ var s=(Array.isArray(a)?a.join(' '):typeof a==='string'?a:(a&&(a.args||a.arg||a.text||a.rest))||'').trim(), w=s?s.split(/\s+/):[]; if(w[0]==='out') return U.out||'nothing captured yet: /uiat top in 6';
       var wi=w.indexOf('in'), delay=wi>=0?Math.max(1,Math.min(60,parseFloat(w[wi+1])||5)):0; if(wi>=0) w=w.slice(0,wi);
       var vh=innerHeight, test, label, x=parseFloat(w[0]), y=parseFloat(w[1]);
-      if(w[0]==='bottom'){ test=function(r){ return r.bottom>vh-240&&r.height<=170; }; label='bottom 240px'; }
+      var big=w[0]==='big';
+      if(big){ test=function(r){ return r.width*r.height>innerWidth*vh*.1; }; label='big boxes, largest first'; }
+      else if(w[0]==='bottom'){ test=function(r){ return r.bottom>vh-240&&r.height<=170; }; label='bottom 240px'; }
       else if(isFinite(x)&&isFinite(y)){ test=function(r){ return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom; }; label='point '+x+','+y; }
       else { test=function(r){ return r.top<150&&r.height<=110; }; label='top 150px'; }
-      var go=function(){ try{ U.out=U.fmt(U.scan(test,36),label); }catch(e){ U.out='uiat failed: '+e; } return U.out; };
+      var go=function(){ try{ U.big=big; U.out=U.fmt(U.scan(test,60),label); }catch(e){ U.out='uiat failed: '+e; } return U.out; };
       if(delay){ setTimeout(go,delay*1000); return 'uiat: capturing '+label+' in '+delay+' s \u2192 close this, keep playing, then /uiat out'; }
       return go(); } });
   }catch(e){ clearInterval(reg); } },500);
@@ -41107,6 +41110,8 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['CHECK','doctor','Boot Doctor typing suggestions: every command, then its options and live lists (module names after /modsrc and /modsrc list)','in the Doctor type /, then /modsrc list and /tasks with a space after each'],
   ['OPEN','admin','Engine console: document every admin tool in the existing admin command tab and check each one works; console and engine map need different icons (both use the gear)','admin bar buttons are in /index (tick = command registered), icons now differ (console screen, engine map gear); next: press each button'],
   ['CHECK','hud','Full-width − bars at the top: their style sheet was disabled in b107, deskfix now styles them and restores window minimise on desktop (replaces the older open entry)','desktop: small − on cargo, materials and quests, press one and reopen from the bar; phone: no bars'],
+  ['CHECK','story','Gönül chat box spreads across the whole screen','while it is spread: /uiat big, or /uiat big in 6 then /uiat out; if it is not listed, send a screenshot'],
+  ['CHECK','tools','/uiat groups repeated items, lists up to 60 and has a big mode for large boxes','/uiat top in 6, /uiat big'],
   ['CHECK','guide','Player guide on the launch screen (REHBER): goal, story, characters, controls, learning path, universe, events','read it and correct the story text'],
   ['CHECK','phone','Chat box docks high while the text box has focus; gate dial sits lower; pause menu no longer covered by the quest window','type in the chat, dial a gate, open the pause menu'],
   ['CHECK','phone','Gate dial: the top cards hide while dialling; quest, promotion trial and dialogue windows on the top layer','dial a gate on the phone'],
@@ -41193,6 +41198,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['Work list and this table','SGTASKS · /tasks · /tasks names','sg-tasks-js']];
   function namesText(){ return 'NAMES · b'+BUILD+'\n'+NAMES.map(function(r){ return '  '+r[0]+' | '+r[1]+' | '+r[2]; }).join('\n'); }
   function namesHtml(){ return '<div class="note">Ids and names already found, and the module that owns them. EDIT ME: NAMES in sg-tasks-js.</div>'+NAMES.map(function(r){ return '<div class="r"><em style="min-width:120px">'+esc(r[0])+'</em><b style="white-space:normal">'+esc(r[1])+' <span style="color:#ffb347">→ '+esc(r[2]).replace(/sg-([a-z0-9-]+)-js/g,'/modsrc $1')+'</span></b></div>'; }).join(''); }
+  try{ BUILD=parseInt((document.getElementById('sg-build-js').textContent.match(/B=(\d+)/)||[])[1],10)||BUILD; }catch(e){}
   var T=window.SGTASKS={ LIST:LIST, BUILD:BUILD, NAMES:NAMES };
   function text(q){ q=(q||'').toLowerCase(); var all=q==='all', out=[]; ['OPEN','CHECK','DONE'].forEach(function(st){ if(st==='DONE'&&!all&&!q) return; var L=LIST.filter(function(r){ return r[0]===st&&(all||!q||(r[1]+' '+r[2]+' '+r[3]).toLowerCase().indexOf(q)>=0); }); if(!L.length) return; out.push(st+' ('+L.length+')'); L.forEach(function(r){ out.push('  ['+r[1]+'] '+r[2]+(r[3]?' \u2192 '+r[3]:'')); }); }); return 'TASKS \u00b7 list of b'+BUILD+'\n'+(out.join('\n')||'nothing matches'); }
   function md(){ var L=['# T\u00fcrk\u00e7e Asteroid \u2014 tasks','','List of b'+BUILD+' \u00b7 generated '+new Date().toISOString().slice(0,10),'']; [['OPEN','Open'],['CHECK','Built, waiting for a test'],['DONE','Recently done']].forEach(function(s){ L.push('## '+s[1],''); LIST.filter(function(r){ return r[0]===s[0]; }).forEach(function(r){ L.push('- **'+r[1]+'** \u2014 '+r[2]+(r[3]?' \u2014 _'+r[3]+'_':'')); }); L.push(''); }); return L.join('\n'); }
