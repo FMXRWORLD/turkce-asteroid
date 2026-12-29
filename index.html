@@ -11992,7 +11992,7 @@ function showWord(i,quiet){
     miss:[['Hayır, o değil. Bir daha dene.','No, not that one. Try again.'],['Olmadı, ama sorun değil.','It did not work, but no problem.']]
   };
   const CP = { cur:null, last:-99, wallT:-99, idleT:0, dirT:8, lowT:-99, strk:0, hull:null };
-  { const st = document.createElement('style'); st.textContent = '#sg-cp{position:absolute;left:0;top:0;width:236px;height:78px;z-index:11;pointer-events:none;display:none;overflow:hidden;background:rgba(6,14,12,.94);border:1.5px solid #6ee7ff;box-shadow:0 0 16px rgba(110,231,255,.35);font-family:"Share Tech Mono",monospace;color:#fff;padding:6px 10px;border-radius:3px}#sg-cp.on{display:block;animation:cpIn .3s ease-out}#sg-cp b{display:block;font:700 10px Orbitron,sans-serif;letter-spacing:1.5px;color:#6ee7ff;white-space:nowrap}#sg-cp .t{font:700 14px Orbitron,sans-serif;line-height:1.2;margin-top:2px;max-height:34px;overflow:hidden}#sg-cp .e{font-size:12px;color:#ffb347;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sg-menu #sg-cp{display:none!important}@keyframes cpIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}'; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = '#sg-cp{position:absolute;left:0;top:0;width:236px;height:78px;z-index:11;pointer-events:none;display:none;overflow:hidden;background:rgba(6,14,12,.94);border:1.5px solid #6ee7ff;box-shadow:0 0 16px rgba(110,231,255,.35);font-family:"Share Tech Mono",monospace;color:#fff;padding:6px 10px;border-radius:3px}#sg-cp.on{display:block;animation:cpIn .3s ease-out}#sg-cp b{display:block;font:700 10px Orbitron,sans-serif;letter-spacing:1.5px;color:#6ee7ff;white-space:nowrap}#sg-cp .t{font:700 14px Orbitron,sans-serif;line-height:1.2;margin-top:2px;max-height:34px;overflow:hidden}#sg-cp .e{font-size:12px;color:#ffb347;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sg-menu #sg-cp{display:none!important}@keyframes cpIn{from{opacity:0}to{opacity:1}}'; document.head.appendChild(st); }
   const cpD = document.createElement('div'); cpD.id = 'sg-cp'; board.appendChild(cpD);
   function cpSay(tr, en, pri){
     if (!S.on || S.state !== 'play' || G.ph) return; if (!pri && S.t - CP.last < 6) return; if (CP.cur && !pri && CP.cur.t > 1) return;
@@ -12846,7 +12846,7 @@ function showWord(i,quiet){
       const k = sp.star, H = sp.hue; if (NSTAR.indexOf(k) < 0){ _d(c, x, y, sp, t); return; }
       const glow = (R, col) => { const g = c.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 6.283); c.fill(); };
       if (k === 'twin'){ [[0, 'hsl(48,100%,70%)', 24], [3.14, 'hsl(8,95%,60%)', 17]].forEach(q => { const a = t*.3 + q[0], sx = x + Math.cos(a)*60, sy = y + Math.sin(a)*26; glow(100, q[1].replace(')', ',.5)').replace('hsl', 'hsla')); c.fillStyle = '#fff'; c.beginPath(); c.arc(sx, sy, q[2], 0, 6.283); c.fill(); }); }
-      else if (k === 'rainbow'){ for (let i = 5; i >= 0; i--){ c.strokeStyle = 'hsla(' + (i*60 + t*20) + ',90%,60%,.55)'; c.lineWidth = 7; c.beginPath(); c.arc(x, y, 34 + i*9, 0, 6.283); c.stroke(); } glow(70, 'rgba(255,255,255,.9)'); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 20, 0, 6.283); c.fill(); }
+      else if (k === 'rainbow'){ c.save(); c.globalCompositeOperation = 'lighter'; glow(210, 'rgba(255,255,255,.16)'); for (let i = 0; i < 14; i++){ const a = i*.4488 + t*.12, L = 120 + 60*Math.sin(t*1.3 + i*1.7), w = .05 + .02*Math.sin(t*2 + i); c.fillStyle = 'hsla(' + ((i*25.7 + t*30)%360) + ',95%,65%,.28)'; c.beginPath(); c.moveTo(x + Math.cos(a - w)*26, y + Math.sin(a - w)*26); c.lineTo(x + Math.cos(a)*L, y + Math.sin(a)*L); c.lineTo(x + Math.cos(a + w)*26, y + Math.sin(a + w)*26); c.closePath(); c.fill(); } c.lineCap = 'round'; c.lineWidth = 6; for (let i = 6; i >= 0; i--){ const r = 38 + i*10, s = t*(.5 + i*.08)*(i%2 ? -1 : 1); c.strokeStyle = 'hsla(' + ((i*51 + t*24)%360) + ',95%,62%,' + (.5 + .2*Math.sin(t*2 + i)).toFixed(2) + ')'; for (let q = 0; q < 3; q++){ c.beginPath(); c.arc(x, y, r, s + q*2.094, s + q*2.094 + 1.6); c.stroke(); } } for (let i = 0; i < 8; i++){ const a = i*.785 - t*.35, rx = 128 + 10*Math.sin(t + i), px = x + Math.cos(a)*rx, py = y + Math.sin(a)*rx*.55, z = 3 + 2*Math.sin(t*3 + i*2); c.fillStyle = 'hsla(' + ((i*45 + t*60)%360) + ',100%,80%,.9)'; c.beginPath(); c.moveTo(px, py - z*2); c.quadraticCurveTo(px, py, px + z*2, py); c.quadraticCurveTo(px, py, px, py + z*2); c.quadraticCurveTo(px, py, px - z*2, py); c.quadraticCurveTo(px, py, px, py - z*2); c.fill(); } const fl = 150 + 20*Math.sin(t*1.7); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - fl, y); c.lineTo(x + fl, y); c.moveTo(x, y - fl*.6); c.lineTo(x, y + fl*.6); c.stroke(); c.restore(); glow(84, 'rgba(255,255,255,.95)'); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 22 + 1.5*Math.sin(t*3), 0, 6.283); c.fill(); }
       else if (k === 'ringed'){ glow(120, 'hsla(' + H + ',90%,65%,.6)'); c.save(); c.translate(x, y); c.rotate(-.35); c.strokeStyle = 'hsla(' + H + ',80%,80%,.7)'; c.lineWidth = 6; c.beginPath(); c.ellipse(0, 0, 90, 18, 0, 0, 6.283); c.stroke(); c.lineWidth = 2; c.beginPath(); c.ellipse(0, 0, 106, 22, 0, 0, 6.283); c.stroke(); c.restore(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 30, 0, 6.283); c.fill(); }
       else if (k === 'green'){ glow(130, 'rgba(80,255,170,.55)'); for (let i = 0; i < 8; i++){ const a = i*.785 + t*.2; c.strokeStyle = 'rgba(160,255,210,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + Math.cos(a)*34, y + Math.sin(a)*34); c.lineTo(x + Math.cos(a)*(70 + (i%2)*28), y + Math.sin(a)*(70 + (i%2)*28)); c.stroke(); } c.fillStyle = '#eafff3'; c.beginPath(); c.arc(x, y, 26, 0, 6.283); c.fill(); }
       else { glow(110, 'rgba(255,90,40,.45)'); c.fillStyle = 'hsl(14,80%,45%)'; c.beginPath(); c.arc(x, y, 34, 0, 6.283); c.fill(); for (let i = 0; i < 16; i++){ const q = (t*.12 + i*.0625)%1, a = i*2.4; c.fillStyle = 'rgba(255,' + Math.floor(150 + 80*q) + ',70,' + (1 - q).toFixed(2) + ')'; c.beginPath(); c.arc(x + Math.cos(a)*(36 + q*70), y + Math.sin(a)*(36 + q*60) - q*20, 2.2*(1 - q) + .6, 0, 6.283); c.fill(); } } }; }
@@ -23078,7 +23078,7 @@ try { (function(){
   { const _q = sgQuizOk; sgQuizOk = function(q){ _q(q); try { if (q && q.id) mark(q.id); } catch(e){} }; }
   function caught(x, y, tr, en, id){ S.dust += 6; S.score += 120; try { sgRing(x, y, '#9fd8ff', 150, 1); sgBurst(x, y, '#c9a8ff', 22, 200); sgPop(x, y - 40, 'HATIRLADIN! · remembered', '#9fd8ff'); sgTone(620, { type:'triangle', dur:.14, vol:.1 }); sgTone(930, { type:'triangle', dur:.2, vol:.1, delay:.12 }); } catch(e){} try { setTimeout(() => speak(tr), 500); } catch(e){} try { E.emit('word:remembered', { id:id }); } catch(e){} }
   const live = () => S.ast.filter(a => a.comet);
-  function spawn(){ const L = staleHere(); if (!L.length) return false; const p = L[Math.floor(Math.random()*L.length)]; try { sgForce(p.id); } catch(e){ return false; } const a = S.ast.find(z => z.defId === p.id && z.isBase && !z.pulled); if (!a) return false; a.comet = 1; a.vx = (a.vx || 0)*1.6 + (Math.random() - .5)*40; a.vy = (a.vy || 0)*1.6 + (Math.random() - .5)*40; try { if (a.el) a.el.classList.add('comet'); } catch(e){} if (!C.said){ C.said = 1; try { toast('<b>☄ Soluyor · fading</b> · a word you learned a while ago is drifting back as a comet — catch it to keep it'); cpSay('Bir kelime soluyor, kaptan! Yakala!', 'A word is fading, captain! Catch it!', true); } catch(e){} } return true; }
+  function spawn(){ const L = staleHere(); if (!L.length) return false; const p = L[Math.floor(Math.random()*L.length)]; try { sgForce(p.id); } catch(e){ return false; } const a = S.ast.find(z => z.defId === p.id && z.isBase && !z.pulled); if (!a) return false; a.comet = 1; a.vx = (a.vx || 0)*1.6 + (Math.random() - .5)*40; a.vy = (a.vy || 0)*1.6 + (Math.random() - .5)*40; try { if (a.el) a.el.classList.add('comet'); } catch(e){} if (!C.said){ C.said = 1; try { toast('<b>☄ Soluyor · fading</b> · a word you learned a while ago is drifting back as a comet — catch it to keep it'); } catch(e){} } try { cpSay('\u201c' + a.tr + '\u201d soluyor! Vur ya da \u00e7ek.', '\u2604 \u201c' + a.tr + '\u201d: shoot or pull it', true); } catch(e){} return true; }
   (window.SGQ = window.SGQ || []).push(['tick', 'comet', (dt) => { try {
     if (!PROG || !PROG.ready) return; C.last += dt; if (C.last > 12){ C.last = 0; let b = 0; discoveredWords.forEach(k => { if (!M[k]){ M[k] = now(); b++; } }); if (b || dirty) save(); }
     if (S.state !== 'play' || G.ph || INT.id || !S.sys) return; let busy = false; try { busy = !!(window.SGQUIET && SGQUIET.busy()); } catch(e){} if (busy) return;
@@ -31394,7 +31394,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.247', B=337, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.248', B=338, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -40802,7 +40802,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   css.textContent=['html body.tch.tv2.sg-on #sg-pchev,html body.tch.tv2.sg-on #sg-pbar{display:none!important}',
     'html body.tch.tv2 #sg-tr{position:fixed!important;left:194px!important;right:auto!important;top:62px!important;bottom:auto!important;width:calc(100vw - 250px)!important;min-width:0!important;max-width:none!important;height:62px!important;overflow:hidden!important;box-sizing:border-box!important;margin:0!important;transform:none!important}',
     'html body.tch.sg-on:not(.sg-menu) #toast{top:auto!important;bottom:calc(256px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}',
-    'html body.tch #sg-cp{left:8px!important;right:8px!important;width:auto!important;max-width:none!important;transform:none!important;box-sizing:border-box!important}',
+    'html body.tch #sg-cp{max-width:none!important;box-sizing:border-box!important}',
     'html body.tch #cat-panel.open{z-index:70!important}'].join('');
   document.head.appendChild(css);
   H.set=function(v){ H.on=!!v; css.disabled=!H.on; };
@@ -41207,7 +41207,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
   var BUILD=325, LIST=[
   ['CHECK','phone','Chat box skips between two places while typing (b336 log): something writes top:auto on #sg-comm and tvkb writes 6px back. b337: the style guard in sg-tvfix24-js refuses top:auto while the keyboard is up and records who asked','on the phone type in the chat for 8 s, then paste /tvchat'],
-  ['OPEN','phone','Co-pilot box at the top on the phone, cause found: the sg-phonepass2-css rule sets transform none, left 8, right 8 on #sg-cp and cancels the placement written by the main script','paste /modsrc phonepass2'],
+  ['CHECK','phone','Co-pilot box at the top on the phone: the sg-phonepass2-css rule set transform none, left 8, right 8 on #sg-cp and cancelled the placement by the main script (ui hook copilot-bubble, b313). b338: rule removed; the entry animation cpIn no longer moves the box','on the phone: /repeat test, look where the box sits, then paste /repeat'],
   ['CHECK','garden','Bees stay on the rim: they start at the beds and hop between nearby rim flowers, no trip to the centre port (sg-gardenplay-js)','fly along the rim in Ask & Argo'],
   ['DONE','hud','Phrasebook drawer stayed open: sg-worldpill2-js took it for the shared-field pill and pinned it (fixed b325)','confirmed working'],
   
@@ -41227,10 +41227,10 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['CHECK','story','Gönül leads at flying speed to each quest spot and waits when you fall behind','fly the flower chapter in Aşk and Argo'],
   ['DONE','tools','/uiat groups repeated items, lists up to 60 and has a big mode for large boxes','/uiat top in 6, /uiat big'],
   ['CHECK','graphics','Love-letter birds removed from the Ask and Argo sky (b336, birds in sg-askgarden-js)','fly there'],
-  ['OPEN','copilot','When a word is fading, the co-pilot should say what to do and which word to find','paste /s1src find fading, and note what the co-pilot says now'],
-  ['OPEN','graphics','Ask and Argo bees should fly only around the rim flowers','paste /modsrc gardenplay'],
-  ['OPEN','graphics','Rainbow star should look grander','paste /s1src find rainbow'],
-  ['OPEN','phone','b336: chat still flickers and the co-pilot box is still misplaced','on the phone: /chatflick and /chatflick out, /tvkb, /hudcheck sg-comm, then /repeat test, /hudcheck sg-cp, /repeat'],
+  ['CHECK','copilot','Fading word: each time a comet word appears the co-pilot names it and says to shoot or pull it (spawn in the comet block of the main script)','/comet spawn'],
+  
+  ['CHECK','graphics','Rainbow star redrawn: turning prism rays, counter-turning rainbow arcs, orbiting glints, cross flare (main script, SG88_VARIETY)','fly to a system with a rainbow star'],
+  
   ['CHECK','guide','Player guide on the launch screen (REHBER): goal, story, characters, controls, learning path, universe, events','read it and correct the story text'],
   ['CHECK','phone','Chat box docks high while the text box has focus; gate dial sits lower; pause menu no longer covered by the quest window','type in the chat, dial a gate, open the pause menu'],
   ['CHECK','phone','Gate dial: the top cards hide while dialling; quest, promotion trial and dialogue windows on the top layer','dial a gate on the phone'],
@@ -41238,7 +41238,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['CHECK','copilot','Co-pilot asks you to repeat a destroyed word aloud, more often for new words','/repeat test'],
   ['CHECK','story','Gönül attacks in the Star Cradle when you go there before the engagement','/gonulraid test, then paste /gonulraid'],
   ['CHECK','race','Race tracks and signs no longer show in the timeline system','fly there'],
-  ['CHECK','phone','Co-pilot box beside the ship on the phone, kept inside the screen','b313: on touch the main script (ui hook copilot-bubble, element #sg-cp) measures the board and the sg-fg canvas and centres the box over the ship, inside the screen; the pin in sg-repeat-js is retired. On the phone: /repeat test, look, then paste /repeat'],
+  
   ['OPEN','timeline','Timeline system: its own experience built on the history events','the events are not in the texts: paste /timeprobe, /s1src find tap a bubble, /s1src fn ztDraw'],
   ['CHECK','hud','Dialogue portrait holds its picture when the speaker moves away','talk to a moving bot'],
   ['DONE','hud','Hull, score and computer windows disappear: the sweep in sg-agegate-js was hiding #sg-hud; fixed in b320, the sweep now skips the HUD','when it happens paste /hudcheck'],
@@ -41248,8 +41248,8 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['CHECK','race','Grand Prix: racers from a roster, spectators outside the track, gold and green edge lines, sign above the start','run one Grand Prix'],
   ['CHECK','graphics','Star Cradle: one cloud body, cloud rim, dust streaks removed','/nebcloud gain 0.6 dims it'],
   ['CHECK','graphics','New-born star stays where it was born','/nebula birth, then fly away'],
-  ['OPEN','phone','Chat flickers while the text box is focused','b310 log read with the code: while typing the box alternates between two places. tvkb (b131) writes top = keyboard offset + 6 every 80 ms; something else puts it back at 80, the place it has when focused before the keyboard, several times a second. The pass307 rule asks for 100 and is not what shows. Second writer still not found (commfix, tvfix24, phone2, hudwin4 read: none of them moves the top). b313 adds the inline top to /chatflick (in sg-hudcheck-js) and removal counts to /tvkb: on the phone /chatflick, type for 8 s, /chatflick out, then /tvkb. tvfix-css and tvfix2-css read in b314: they give the box bottom 372 and top auto, which is its resting place (228), not the second place'],
-  ['OPEN','phone','Chat window blank in the touch layout','b300 keeps the text inside the window; if still blank paste /pass300'],
+  
+  ['OPEN','phone','Chat window text blank or not displaying properly in the touch layout (reported again on b336)','after typing paste /tvgeo chat and attach a screenshot; /pass300'],
   ['OPEN','story','Start-menu system choice against the resume jump','after picking a system and launching paste /startpick'],
   ['OPEN','graphics','Candle shape following the ship in the children\u2019s texts system','neither hide removed it: attach a screenshot of it and paste /comet'],
   ['OPEN','graphics','New-born star sticks to the ship in the Star Cradle','paste /modsrc list nebula and the module that draws it'],
@@ -41332,6 +41332,11 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['Helper ships','SGAY (AY.l) \u00b7 SG_ALLY, SG_ALLYROLES \u00b7 roles sniper, tank, cmd, healer','main script'],
   ['Dart roles','F.role \u00b7 sqDarts, sqDartDraw \u00b7 f.role','sg-msfighters-js'],
   ['Pirates','smSpawn \u00b7 NPCT \u00b7 sgNpcHit \u00b7 F.pir \u00b7 /piratetier','main script (about 862000, 841771, 846375), sg-msfighters-js'],
+  ['Fading-word comets','spawn, caught, live \u00b7 a.comet \u00b7 /comet','main script, about 3011400 to 3015400'],
+  ['System star kinds','NSTAR: twin, rainbow, ringed, green, ember \u00b7 SG88_VARIETY','main script, about 1122200 to 1125400'],
+  ['Rim garden beds and bees','SGGARDENPLAY \u00b7 beeTarget \u00b7 /gardenplay','sg-gardenplay-js (drawing: sg-gardendraw-js)'],
+  ['HUD window geometry owner','SGTVGEO \u00b7 /tvgeo \u00b7 /tvgeo chat prints SGTVFIX24.probe','sg-tvgeo-js'],
+  ['Second phone pass','SGPHONEPASS2 \u00b7 sg-phonepass2-css \u00b7 /phonepass','sg-phonepass2-js'],
   ['Work list and this table','SGTASKS · /tasks · /tasks names','sg-tasks-js']];
   function namesText(){ return 'NAMES · b'+BUILD+'\n'+NAMES.map(function(r){ return '  '+r[0]+' | '+r[1]+' | '+r[2]; }).join('\n'); }
   function namesHtml(){ return '<div class="note">Ids and names already found, and the module that owns them. EDIT ME: NAMES in sg-tasks-js.</div>'+NAMES.map(function(r){ return '<div class="r"><em style="min-width:120px">'+esc(r[0])+'</em><b style="white-space:normal">'+esc(r[1])+' <span style="color:#ffb347">→ '+esc(r[2]).replace(/sg-([a-z0-9-]+)-js/g,'/modsrc $1')+'</span></b></div>'; }).join(''); }
