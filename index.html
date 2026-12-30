@@ -31471,7 +31471,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.267', B=357, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.268', B=358, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -32976,7 +32976,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
   RQ.make=make; RQ.K=K;
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('reqcards: '+e); } })();
 </script>
-<script id="sg-pcomet-js">
+<script type="text/plain" id="sg-pcomet-js">
 /*SG_PCOMET: phrase comets — a slow comet carrying a whole phrase from the system's combo pool; shot or bumped it breaks into the phrase's own word asteroids (via sgSpawnBase), exactly the pieces you would combine. Host/solo only; pieces ride the world snapshot. Nature first; any system with 8+ phrases at a lower rate.*/
 (function(){ 'use strict'; try {
 var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
@@ -41321,13 +41321,16 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   var BUILD=325, LIST=[
   ['OPEN','security','Database rules read (b355): every table has row security on. Open to anyone, signed in or not: atlas_notes (insert, update), bulletins (insert), class_help and class_stats (read, insert, update), race_times (insert), client_errors (insert). Any signed-in user can read every profile row (system, position, last seen, pid) and can send free text to anyone through dms; a gift row can be edited by its receiver before claiming','paste the two read-only SQL results asked for in b355 (columns, functions)'],
   ['OPEN','security','Two policy mistakes: class_announcements read compares m.class_id with itself (a member of any class reads every class); schools read compares c.school_id with c.id','run the two policy fixes given in b355'],
-  ['OPEN','security','Admin tools and the Boot Doctor stay available in a browser after its account signs out: the role is kept in the browser session (sg_role) and read back at load without asking the account. The database still refuses admin writes without the admin account','paste /modsrc admingate and /s1at 1285000 800'],
+  ['OPEN','security','Admin role: E.login accepts a code kept in the page (E.cfg.adminCode) while E.cfg.online is off, and the role is read back from the browser session at load, so it outlives the sign-out. The database still refuses admin writes without the admin account','paste /s1src find adminCode and /s1src find setRole('],
   ['DONE','security','Function bodies read (b357): save_player only accepts the signed-in player with their own id; restore_player, set_content, admin_grant and teacher_grant are admin only. One player cannot overwrite or roll back another save','checked'],
-  ['OPEN','database','library_contribute (daily shared words) probably fails when called: its variable n has the same name as the column n in one query','test it once signed in before building on it; the fix is to write library_contrib.n in that query'],
-  ['OPEN','split','Two modules do the same job under the same names: sg-pcomet-js and sg-phrasecomet-js (SGPCOMET, tick, draw and command pcomet). The notice seen in play comes from sg-phrasecomet-js','paste /pcomet: if the answer has the word spawned, sg-pcomet-js owns the command; then retire one'],
+  ['CHECK','database','library_contribute: corrected function given in b358 (the variable no longer shares a name with the column; at most 50 items a call and 60 characters a word)','run the SQL from b358 in Supabase'],
+  ['CHECK','database','gifts: a guard given in b358 lets the receiver change only the claim (admins and the SQL editor are exempt)','run the SQL from b358, then claim one gift in the game'],
+  ['OPEN','launch','Decisions before the open tables can be closed: (1) private messages only between accepted friends; (2) satellite messages, atlas notes and race times need a signed-in account; (3) the link classes (class_help, class_stats, open to anyone) move behind the class code or merge into the account classes','answer the three questions in b358; then paste /modsrc consent and /modsrc classlink'],
+  ['OPEN','hud','More bottom-window notices to move to the computer bar: a word pack, Star Command will offer the trial later','paste /modsrc ticker2 6000 and /modsrc focus'],
+  ['CHECK','split','sg-pcomet-js retired (b358): it was a second copy of the sentence comet under the same names and owned the /pcomet command and the bottom notice a phrase comet carries. sg-phrasecomet-js is the one left','/pcomet spawn: a comet appears, moves and breaks when shot; no bottom window'],
   ['CHECK','hud','Sentence comet notice moved from the bottom window to a line in the computer bar while a sentence comet is in the system (sg-phrasecomet-js, sg-ticker2-js, b357)','/pcomet spawn, then watch the computer bar on desktop'],
-  ['CHECK','phone','Chat log keeps the newest line in view; after you scroll up it stays where you left it; sending a line returns to the newest (sg-chatsize-js, b356)','on the phone send a line, wait for more lines, scroll up and wait; /chatwhy shows newest line held and scroll put back'],
-  ['OPEN','phone','Pause menu options disappear on the phone when the menu opens or closes or a button is pressed (the flicker behind it is gone)','when they are gone: Boot Doctor COPY ALL, then /hudcheck sg-ov'],
+  ['OPEN','phone','Chat log holds its place better (b356) but still flicks, mostly while the ship is moving','on the phone: /chatflick, fly with the chat open for 8 s, /chatflick out, then /chatwhy'],
+  ['OPEN','phone','Pause menu options disappear: #sg-ov keeps the class sgp-inhub (which hides the button grid) after a sub-menu was open and the menu was closed and opened again, with no sub-menu showing','paste /uifind sgp-inhub, then the module it names'],
   ['CHECK','hud','System menu: the Library entry reads Great Word Library instead of Starter Station (b356)','open the system menu'],
   ['DONE','hud','Bottom-centre notices: /toasts over 122 s shows only the definition box and word bubbles; cargo full moved to the computer bar in b350','if another bottom window shows, note its text'],
   ['CHECK','hud','Grammar window opened as a strip at the bottom and froze the ship: the style that adds the grammar cover (#sg-gcover) also set #grammar-panel to position relative; rule removed in b354','press the grammar button on the toolbar, close it, fly'],
