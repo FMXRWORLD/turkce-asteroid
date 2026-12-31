@@ -31491,7 +31491,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.287', B=377, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.289', B=379, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -40050,7 +40050,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
 /*SG_VERBSTORM4 (b261): the verb storm's verbs are real asteroids. Takes over the storm's tick (the old 'verbstorm' tick hook is switched off; its rain drawing stays): keeps SGVERBSTORM.on and the suffix rain moving (3x faster than b253), and every 3 s brings in one verb built by the game's own sgMakeAst (fallback sgSpawnBase), so it has its element, hull and behaviour and can be shot, pulled and combined. Verbs come from the current board (tag verb, else -mek/-mak words), else from all boards. Each enters at the edge of the view heading for the ship at 34 px/s; at most 10 alive. /storm4 | now | speed <px/s> | rain <n> | gap <s>.*/
 (function(){ 'use strict'; try {
   var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
-  var M=window.SGVERBSTORM4={ on:false, speed:34, rain:.085, gap:3, cap:10, acc:0, spawned:0, skipped:0, via:'', src:'', last:'', err:'', hookOff:0 };
+  var M=window.SGVERBSTORM4={ on:false, speed:34, rain:.064, gap:3, cap:10, acc:0, spawned:0, skipped:0, via:'', src:'', last:'', err:'', hookOff:0 };
   var play=function(){ var S=g('S'), I=g('INT'); return !!(S&&S.on&&S.state==='play'&&S.ast&&S.ship&&!(I&&I.id)); };
   var active=function(){ try{ var W=window.SGWEATHER, c=W&&W.W&&W.W.cur; return !!(c&&c.ev&&c.ev[0]==='verbstorm'); }catch(e){ return false; } };
   var cl=function(v,a,b){ return Math.max(a,Math.min(b,v)); };
@@ -41405,10 +41405,13 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
   var BUILD=325, LIST=[
   ['CHECK','almanac','/almanac shows every section (b373) in seven groups with duplicates removed (b374); almone and alm143 not read yet','run /almanac; if something still appears twice paste /modsrc almone and /modsrc alm143'],
-  ['CHECK','event','Verb storm endings: about twice the speed with a meteor tail (b376); the big sentence comet is also faster','/verbstorm now; /storm4 rain <0.05 to 0.2> tunes the speed'],
-  ['CHECK','feature','Land Cruiser (b377): one driving system for the rim and the six RIHTIM piers; press E at a rim pad after landing, or stopped on a pier pad','land with K, press E, drive a lap, come back and press E; /cruiser'],
-  ['OPEN','doctor','Boot Doctor NEXT and ALL PARTS do not work properly','say what happens, then paste /modsrc docfill, /modsrc docfill 6000 and further parts'],
-  ['OPEN','feature','Ground games for Turkish with the Land Cruiser: directions first, then deliveries and a shopping list','after the cruiser has been tried'],
+  ['CHECK','event','Verb storm endings: a quarter slower than b376 so they can be read (b379), meteor tail kept','/verbstorm now; /storm4 rain <0.05 to 0.2> tunes the speed'],
+  ['CHECK','feature','Land Cruiser is now the small white cursor (b378); desktop shows an [E] hint under the ship instead of a button','land with K, press E, drive, come back and press E'],
+  ['OPEN','feature','The ship follows the cruiser instead of staying parked (seen on b377)','while driving paste /cruiser (it shows the ship drawer status)'],
+  ['OPEN','phone','The drive button overlaps the landing pier options window','screenshot, and while landed /uiat bottom in 6 then /uiat out; better as an option inside that window'],
+  ['OPEN','doctor','Boot Doctor NEXT and ALL PARTS do not work properly; their code is not in sg-docfill-js','say what happens, then paste /modsrc doctor and each further part'],
+  ['CHECK','feature','Ground game 1, Teslimat: the ship asks for a thing, drive into the matching picture crate and bring it back','drive and wait a few seconds; /delivery'],
+  ['OPEN','feature','More ground games: spoken directions, a shopping list of several things, people on the rim to talk to','after the delivery game has been tried'],
   ['OPEN','security','Database rules read (b355): every table has row security on. Open to anyone, signed in or not: atlas_notes (insert, update), bulletins (insert), class_help and class_stats (read, insert, update), race_times (insert), client_errors (insert). Any signed-in user can read every profile row (system, position, last seen, pid) and can send free text to anyone through dms; a gift row can be edited by its receiver before claiming','paste the two read-only SQL results asked for in b355 (columns, functions)'],
   ['OPEN','security','Two policy mistakes: class_announcements read compares m.class_id with itself (a member of any class reads every class); schools read compares c.school_id with c.id','run the two policy fixes given in b355'],
   ['CHECK','security','Admin or mod role that came with a signed-in account is dropped 10 s after that account signs out (sg-admingate-js, b359). A role with no account behind it is left alone','sign in as admin, sign out, wait 10 s: the Boot Doctor and admin bar go'],
@@ -42118,15 +42121,15 @@ P.reg('boxmove','move a HUD box up or down on this device: /boxmove · list · c
   var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
   var D=window.SGCRUISERDRAW={ wrap:'pending', err:'' };
   D.parked=function(ctx,draw){ var C=window.SGCRUISER, S=g('S'), sh=S.ship, k=C.park, x=sh.x, y=sh.y, a=sh.a, inv=sh.inv; sh.x=k.x; sh.y=k.y; sh.a=k.a; sh.inv=0; try{ draw(ctx); }finally{ sh.x=x; sh.y=y; sh.a=a; sh.inv=inv; } };
-  function car(c){ try{ var C=window.SGCRUISER, R=window.SGROAD, S=g('S'); if(!C||!C.on||!S||S.state!=='play') return; var p=R.at(C.road,C.pos), u=R.up(C.road,C.pos), ang=Math.atan2(u.y,u.x)+Math.PI/2, face=(C.fx*Math.cos(ang)+C.fy*Math.sin(ang))<0?-1:1, t=S.t||0;
-    c.save(); c.translate(p.x+u.x*C.h, p.y+u.y*C.h); c.rotate(ang); c.scale(face,1); c.lineJoin='round';
-    c.fillStyle='rgba(110,231,255,'+(.35+.2*Math.sin(t*9)).toFixed(2)+')'; c.beginPath(); c.ellipse(-13,-1,10,3,0,0,6.283); c.fill(); c.beginPath(); c.ellipse(13,-1,10,3,0,0,6.283); c.fill();
-    c.fillStyle='rgba(14,30,34,.96)'; c.strokeStyle='#6dffb0'; c.lineWidth=2; c.beginPath(); c.moveTo(-24,-6); c.lineTo(-22,-15); c.lineTo(-10,-18); c.lineTo(-4,-27); c.lineTo(10,-27); c.lineTo(17,-17); c.lineTo(26,-13); c.lineTo(24,-6); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle='#bfe8ff'; c.beginPath(); c.moveTo(-2,-25); c.lineTo(9,-25); c.lineTo(14,-18); c.lineTo(-6,-18); c.closePath(); c.fill();
-    c.fillStyle='#ffd76a'; c.fillRect(23,-12,4,4); c.fillStyle='#ff6b6b'; c.fillRect(-26,-13,3,4); c.restore();
+  function car(c){ try{ var C=window.SGCRUISER, R=window.SGROAD, S=g('S'); if(!C||!S||!S.ship||S.state!=='play') return; var o=document.body.classList.contains('tch')?'':C.offer(); if(o){ c.save(); c.font='700 12px "Share Tech Mono",monospace'; c.textAlign='center'; c.fillStyle='#6dffb0'; c.fillText(o==='board'?'[E] gemiye bin \u00b7 board':'[E] s\u00fcr \u00b7 drive',S.ship.x,S.ship.y+44); c.restore(); } if(!C.on) return; var p=R.at(C.road,C.pos), u=R.up(C.road,C.pos), ang=Math.atan2(u.y,u.x)+Math.PI/2, face=(C.fx*Math.cos(ang)+C.fy*Math.sin(ang))<0?-1:1, t=S.t||0;
+    c.save(); c.translate(p.x+u.x*(C.h+9), p.y+u.y*(C.h+9)); c.rotate(Math.atan2(C.fy,C.fx)); c.lineJoin='round';
+    c.fillStyle='#fff'; c.strokeStyle='rgba(10,14,18,.9)'; c.lineWidth=1.5; c.beginPath(); c.moveTo(11,0); c.lineTo(-7,-7); c.lineTo(-3,0); c.lineTo(-7,7); c.closePath(); c.fill(); c.stroke(); c.restore();
+    
+    
+    
     var k=C.park; c.save(); c.font='600 10px "Share Tech Mono",monospace'; c.textAlign='center'; c.fillStyle='#ffd76a'; c.fillText('gemin \u00b7 your ship',k.x,k.y+34); c.restore();
   }catch(e){ try{ c.restore(); }catch(e2){} D.err=String(e); } }
-  var css=document.createElement('style'); css.textContent='#sg-lcbtn{position:fixed;left:50%;bottom:210px;transform:translateX(-50%);z-index:62;display:none;cursor:pointer;border:2px solid #6dffb0;border-radius:18px;background:rgba(6,14,12,.92);color:#fff;font:700 12px Orbitron,sans-serif;letter-spacing:1px;padding:8px 16px;white-space:nowrap;touch-action:none}#sg-lcbtn.on{display:block}body.tch #sg-lcbtn{bottom:calc(300px + env(safe-area-inset-bottom))}'; document.head.appendChild(css);
+  var css=document.createElement('style'); css.textContent='#sg-lcbtn{position:fixed;left:50%;bottom:210px;transform:translateX(-50%);z-index:62;display:none;cursor:pointer;border:2px solid #6dffb0;border-radius:18px;background:rgba(6,14,12,.92);color:#fff;font:700 12px Orbitron,sans-serif;letter-spacing:1px;padding:8px 16px;white-space:nowrap;touch-action:none}#sg-lcbtn.on{display:block}body.tch #sg-lcbtn{bottom:calc(300px + env(safe-area-inset-bottom))}body:not(.tch) #sg-lcbtn{display:none!important}'; document.head.appendChild(css);
   var btn=document.createElement('div'); btn.id='sg-lcbtn'; document.body.appendChild(btn);
   btn.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); try{ window.SGCRUISER.toggle(); }catch(x){ D.err=String(x); } },true);
   setInterval(function(){ try{ var C=window.SGCRUISER, o=C?C.offer():''; btn.classList.toggle('on',!!o); if(!o) return; var tx=o==='board'?'\ud83d\ude80 GEM\u0130YE B\u0130N \u00b7 board (E)':'\ud83d\ude99 ARAZ\u0130 ARACI \u00b7 drive (E)'; if(btn.textContent!==tx) btn.textContent=tx; }catch(e){ D.err=String(e); } },250);
@@ -42135,6 +42138,26 @@ P.reg('boxmove','move a HUD box up or down on this device: /boxmove · list · c
     var was=E.role; try{ E.role='admin'; D.wrap=String(A.run(CODE)); }catch(e){ D.wrap='fail '+e; }finally{ E.role=was; }
   }catch(e){ clearInterval(reg); D.err=String(e); } },600);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('cruiser-draw: '+e); } })();
+</script>
+<script id="sg-cruiser-games-js">
+/*SG_CRUISER_GAMES (b378): something to do on the ground. TESLIMAT, delivery: while you drive, the ship asks for a thing in Turkish. Three crates with pictures stand along the road: drive into the right one and take it back to the ship. A wrong crate tells you its name. EDIT ME: ITEMS [Turkish, English, picture]. /delivery | off | on.*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var ITEMS=[['ekmek','bread','\ud83c\udf5e'],['elma','apple','\ud83c\udf4e'],['su','water','\ud83d\udca7'],['s\u00fct','milk','\ud83e\udd5b'],['peynir','cheese','\ud83e\uddc0'],['bal\u0131k','fish','\ud83d\udc1f'],['\u00e7i\u00e7ek','flower','\ud83c\udf38'],['kitap','book','\ud83d\udcd5'],['anahtar','key','\ud83d\udd11'],['yumurta','egg','\ud83e\udd5a'],['domates','tomato','\ud83c\udf45'],['limon','lemon','\ud83c\udf4b']];
+  var Q=window.SGDELIVERY={ on:true, crates:[], want:null, got:false, next:2.5, done:0, err:'' }; try{ Q.done=+localStorage.getItem('sg_delivery')||0; }catch(e){}
+  function say(tr,en){ try{ g('speak')(tr); g('toast')('<b>'+tr+'</b> \u00b7 '+en); }catch(e){} }
+  function learn(tr,en){ try{ var pb=g('phrasebook'), id='custom_dl_'+Math.abs(g('hashStr')(tr)); if(pb&&!pb.some(function(x){ return x.defId===id; })) g('addToPhrasebook')(id,'Teslimat',tr,en,'combo'); }catch(e){} }
+  function order(C){ var road=C.road, p=window.SGROAD.at(road,C.pos), free=road.N.filter(function(q){ var d=Math.hypot(q.x-p.x,q.y-p.y); return d>250&&d<1100; }), pool=ITEMS.slice(), crates=[], guard=0; while(crates.length<3&&guard++<200&&free.length){ var n=free[(Math.random()*free.length)|0]; if(crates.some(function(k){ return Math.hypot(k.x-n.x,k.y-n.y)<160; })) continue; crates.push({ x:n.x, y:n.y, it:pool.splice((Math.random()*pool.length)|0,1)[0] }); } if(!crates.length) return; Q.crates=crates; Q.want=crates[(Math.random()*crates.length)|0].it; Q.got=false; say('Bana '+Q.want[0]+' getir!','find it along the road and bring it to your ship'); }
+  function tick(dt){ try{ var C=window.SGCRUISER, S=g('S'); if(!Q.on||!C||!C.on){ Q.crates=[]; Q.want=null; Q.got=false; Q.next=2.5; return; } if(!S||S.state!=='play') return; if(!Q.want){ Q.next-=dt; if(Q.next<=0) order(C); return; } var sh=S.ship;
+    if(!Q.got){ for(var i=Q.crates.length-1;i>=0;i--){ var k=Q.crates[i]; if(Math.hypot(sh.x-k.x,sh.y-k.y)>34) continue; if(k.it===Q.want){ Q.got=true; Q.crates=[]; say(k.it[0],k.it[1]+' \u2014 now take it back to your ship'); } else { say('Bu '+k.it[0]+'.','this is '+k.it[1]+', not what was asked'); learn(k.it[0],k.it[1]); Q.crates.splice(i,1); } break; } }
+    else if(C.park&&Math.hypot(sh.x-C.park.x,sh.y-C.park.y)<70){ Q.done++; try{ localStorage.setItem('sg_delivery',String(Q.done)); }catch(e){} S.dust=(S.dust||0)+10; S.score=(S.score||0)+150; learn(Q.want[0],Q.want[1]); learn('Bana '+Q.want[0]+' getir.','Bring me '+Q.want[1]+'.'); say('Te\u015fekk\u00fcrler!','thank you \u2014 +10 \u2726, delivery '+Q.done); Q.want=null; Q.got=false; Q.next=3; } }catch(e){ Q.err=String(e); } }
+  var live=function(){ var C=window.SGCRUISER, S=g('S'); return (Q.want&&C&&C.on&&S&&S.state==='play')?S:null; };
+  function draw(c){ try{ var S=live(); if(!S) return; var sh=S.ship, t=Q.got?'Gemiye g\u00f6t\u00fcr '+Q.want[2]+' \u00b7 take it to the ship':'Bana '+Q.want[0]+' getir!'; c.save(); c.textAlign='center'; c.textBaseline='middle'; Q.crates.forEach(function(k){ c.fillStyle='rgba(60,42,18,.95)'; c.strokeStyle='#ffd76a'; c.lineWidth=2; c.fillRect(k.x-18,k.y-18,36,36); c.strokeRect(k.x-18,k.y-18,36,36); c.font='24px sans-serif'; c.fillStyle='#fff'; c.fillText(k.it[2],k.x,k.y+1); }); c.font='700 13px "Share Tech Mono",monospace'; var w=c.measureText(t).width+14; c.fillStyle='rgba(6,14,12,.92)'; c.fillRect(sh.x-w/2,sh.y-62,w,22); c.fillStyle='#ffd76a'; c.fillText(t,sh.x,sh.y-51); c.restore(); }catch(e){ try{ c.restore(); }catch(e2){} Q.err=String(e); } }
+  function ptr(c){ try{ var S=live(), P=g('sgPtr'), C=window.SGCRUISER; if(!S||!P) return; var d=g('sgDpr')||1; c.setTransform(d,0,0,d,0,0); if(Q.got) P(c,C.park.x,C.park.y,'#6dffb0','gemi',false); else Q.crates.forEach(function(k){ P(c,k.x,k.y,'#ffd76a','?',false); }); }catch(e){ Q.err=String(e); } }
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.tick||!E.draw||!E.ui||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg); E.tick('delivery',tick,{ order:251 }); E.draw('delivery',draw,{ always:false, order:60 }); E.ui('delivery-ptr',ptr,{ order:28 }); try{ E.saves.register('ground games',['sg_delivery']); }catch(e){}
+    E.cmd('delivery',{ h:'/delivery | off | on : the ground delivery game (while driving)', run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x==='off'||x==='on') Q.on=x==='on'; return 'delivery '+(Q.on?'on':'off')+' \u00b7 delivered '+Q.done+(Q.want?' \u00b7 now wanted: '+Q.want[0]:'')+(Q.err?' \u00b7 err '+Q.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('cruiser-games: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
