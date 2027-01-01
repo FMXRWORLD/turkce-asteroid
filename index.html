@@ -15,8 +15,8 @@
     if(document.body&&document.elementFromPoint){ var c=document.elementFromPoint(innerWidth/2,innerHeight*0.4); if(c) add('centre '+path(c.parentNode)+' > '+path(c),'"'+String(c.textContent||'').replace(/\s+/g,' ').trim().slice(0,70)+'"'); } }catch(e){ E.err=String(e); } }
   var iv=setInterval(function(){ scan(); if(Date.now()-E.t0>9000) clearInterval(iv); },120); })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link href="fonts/fonts.css" onerror="this.onerror=null;this.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap'" rel="stylesheet">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin:0; padding:0; width:100%; height:100%; background: transparent; overflow: hidden; font-family: 'Inter', sans-serif; }
@@ -11157,7 +11157,7 @@ function showWord(i,quiet){
   { const _s = sgStart; sgStart = function(){ document.body.classList.remove('sg-menu'); try { if (musicOn) startMusic(); } catch(e){} _s(); }; }
   { const _c = sgClassic; sgClassic = function(){ document.body.classList.remove('sg-menu'); _c(); }; }
 /*SG10_RETRO*/
-  { const l = document.createElement('link'); l.rel = 'stylesheet'; l.referrerPolicy = 'no-referrer'; l.crossOrigin = 'anonymous'; l.href = 'https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap'; l.referrerPolicy = 'no-referrer'; document.head.appendChild(l);
+  { const l = document.createElement('link'); l.rel = 'stylesheet'; l.referrerPolicy = 'no-referrer'; l.crossOrigin = 'anonymous'; l.href = 'fonts/fonts.css'; l.referrerPolicy = 'no-referrer'; document.head.appendChild(l);
     const st = document.createElement('style'); st.textContent = [
     ':root{--ph:#6dffb0;--am:#ffb347;--pn:rgba(6,14,12,.82)}',
     '#toolbar{background:linear-gradient(#262a30,#14171b);border-top:2px solid #4a515c;box-shadow:0 -3px 0 #0a0c0f,inset 0 1px 0 #6b7380;gap:7px;padding-top:8px}',
@@ -31499,7 +31499,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.297', B=387, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.298', B=388, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -40855,7 +40855,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['TRACE A FAULT','hwatch|world height watcher, dump <global>, src <line:col>, lock <system> <h>;camwatch|camera jumps with the code that caused them;warplog|every system change and who asked for it, holes off|on;toasts|what fills the bottom centre;sysaudit|what runs in this system: /sysaudit, wait 10 s, /sysaudit out, hide <name>;dupes|duplicate ids, removes extra score boxes;duptrace|who creates the duplicate score box;musicdiag|music settings and engine state, fix;intjwt|admin token on settings writes;gmquiet|missing GM table guard;savegate|cloud save held while signed out;samewrite|identical saves skipped;shiptrace|who draws the basic ship shape outside the hangar hull swap;phonecheck|what receives touches on the phone controls, and what is wider than the screen'],
   ['WORLD AND SHIP','worldowner|one owner for the world height;noalt|old altitude bar removed;holeportal|black holes as portals, gate on|off, test;npcsafe|friendly ships shielded from stray shots;talkpic|portrait beside the dialogue;lookkeep|flying ship kept equal to the hangar hull;artwire|ship and asteroid art from files;parts|ship parts (badge removed, warning kept)'],
   ['HUD','ticker|status lines in the BILGISAYAR row, gap <s>;lexcycle|definition box: kind once, then examples;shippill|pills beside the ship, route on|off;focus|notice pacing, quests held during rings and battles;hudwidth|one window width per side;deskradar|desktop radar on top of the HUD;radarright|roster chip lifted above the radar;qwright|quest window under the score card;winhide|click a window to hide it, hooks, show all;mslwin|mothership sentence window: minimise, open;mapinfo|edge pointer pills follow the radar: off, on, auto;hudone|one score card, updated in place;tray|phone side tray: star systems, pilots, sentence, hook <name>;chatcheck|phone chat window state;chatfit|phone chat text placed inside the chat window;startpick|start-menu system choice against the saved last system;fieldtidy|stuck word asteroids removed, floating texts spaced;tapcheck|what receives each tap on the phone;arrive|loading curtain on start and on arrival;loading|loading screen pictures and tips: log, sample;profile|admin save profiles: test, main, reset;doccopy|what COPY OUTPUT copies: the last command and its answer;chassisgate|companion picker opens by itself once, after another chassis unlocks;circuit|race circuit in Zaman: four tracks, unlock order, cup standings;dragonfix|Fire Dragon with an empty health bar is finished off;battleclear|friendly-ship shot shield off during dragon and mothership fights;nebcloud|nebula clouds behind the Star Cradle;tasks|the running list of open work, waiting items and recent fixes: all, md;pass302|Grand Prix roster, cloud rim in the Star Cradle, phone chat hold;pass303|Star Cradle pad buildings and rim art hidden, frozen comets removed;hudcheck|why a HUD window is missing, and the watchdog that restores it;repeat|co-pilot asks you to say a destroyed word aloud: test, off, on;timeprobe|shape of the timeline events, for building the timeline system;rehber|the player guide: goal, story, characters, controls, learning path, universe, events;gonulraid|Gönül attacks in the Star Cradle before the engagement: test;chatflick|records what changes while the phone chat flickers;atmobar|atmosphere pill;chassis|companion picker, open'],
-  ['FILES AND SPLIT','pack|pack map: plan, import, freeze;packbuild|build core + packs + manifest;loader|pack loader status, retry, errors;gh|save art, sound or a voice line to the repo;scaffold|folder tree zip with blank art;assets|which art files are loaded;art|game, files or auto;soundfiles|sound files switch, scaffold;parallax|background layers per system;dictjson|dictionary as JSON for other apps;integrity|release hash, record;alpha|alpha checklist'],
+  ['FILES AND SPLIT','pack|pack map: plan, import, freeze;packbuild|build core + packs + manifest;loader|pack loader status, retry, errors;gh|save art, sound or a voice line to the repo;scaffold|folder tree zip with blank art;fontpack|the fonts as a zip to host ourselves;assets|which art files are loaded;art|game, files or auto;soundfiles|sound files switch, scaffold;parallax|background layers per system;dictjson|dictionary as JSON for other apps;integrity|release hash, record;alpha|alpha checklist'],
   ['ACCOUNTS AND SOCIAL','consent|age group and permissions, change;policy|privacy note, md;squad|invite by e-mail;recruit|quick invite;visible|who can see you: all or off;presence|roster and study room report;party|party, diag;partyquest|a word for each member;card|pilot card picture;streak|daily streak;title|titles to wear;report|support tickets;reportmail|ticket sender and the e-mail function'],
   ['GM AND NEWS','gm|GM tab: messages, role-play, weather, invasions, sql;comms|posts, challenges, release notes, banners, live;invasion|word invasion for a set time;festival|themed week from one board;server|timed chat announcements;dj|DJ booth;deck|two decks, crossfade, drop, brake'],
   ['EVENTS','storm4|verb storm with real asteroids, now, speed, gap;stormcombo|storm verbs crash into compatible words;stormrem|storm remnants to catch;stormhole|black hole draws the storm in;cometcatch|catch word comets, misses return;cometcity|defend a city from a shower;city|border cities, health and faction;regular|neighbour request for regulars;dailycredit|events counted for daily challenges'],
@@ -41552,7 +41552,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['CHECK','story','Gönül attacks in the Star Cradle when you go there before the engagement','/gonulraid test, then paste /gonulraid'],
   ['CHECK','race','Race tracks and signs no longer show in the timeline system','fly there'],
   
-  ['OPEN','timeline','Timeline system: its own experience built on the history events','the events are not in the texts: paste /timeprobe, /s1src find tap a bubble, /s1src fn ztDraw'],
+  ['OPEN','timeline','Timeline system: its own experience built on the history events','found: the events are in the TLE list (year, era, texts, word pairs) and a timeline panel exists near 3245800; paste /s1at 3245800 6000 so the world capsules can open that panel'],
   ['CHECK','hud','Dialogue portrait holds its picture when the speaker moves away','talk to a moving bot'],
   ['DONE','hud','Hull, score and computer windows disappear: the sweep in sg-agegate-js was hiding #sg-hud; fixed in b320, the sweep now skips the HUD','when it happens paste /hudcheck'],
   ['CHECK','hud','Mothership sentence window on desktop (it was still on the hidden list)','/mslesson reveal'],
@@ -41597,7 +41597,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['DONE','field','Stuck word asteroids removed; layered floating text spaced; sky drawing errors','b292'],
   ['DONE','hud','Radar on top of the HUD; window widths; mothership sentence above the definition box','b283\u2013b285'],
   ['DONE','world','One owner for the world height (station and camera jumps)','b227'],
-  ['OPEN','launch','Host the fonts ourselves, so player addresses are not sent to Google','run /csp fonts and paste the result, then upload the files to fonts/'],
+  ['OPEN','launch','Host the fonts ourselves, so player addresses are not sent to Google','b388: run /fontpack, upload the fonts folder from the zip beside index.html, reload, then /csp fonts should list nothing'],
   ['OPEN','launch','Accounts for 16 and over: b387 adds an under-16 age choice and blocks accounts for it; live play is not switched off for under 16 yet','paste /modsrc list world and /modsrc list mp']];
   var NAMES=[
   ['Co-pilot bubble','#sg-cp · cpSay · hook copilot-bubble','main script, SG40_COPILOT'],
@@ -42251,6 +42251,37 @@ P.reg('boxmove','move a HUD box up or down on this device: /boxmove · list · c
     E.cmd('orders',{ h:'/orders free|guard|darts|attack : orders for the helper ships', run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x&&!O.set(x)) return 'use: free, guard, darts or attack'; return 'order '+O.cur+' \u00b7 helpers with you '+helpers().length+(O.err?' \u00b7 err '+O.err:''); } });
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('orders: '+e); } })();
+</script>
+<script id="sg-fontpack-js">
+/*SG_FONTPACK (b388): the fonts are hosted in the repo. The page asks for fonts/fonts.css first and falls back to Google only when it is missing. /fontpack downloads fonts.zip (the four families, Turkish letters included where they exist, with their licences) from jsDelivr; unzip it and upload the fonts folder beside index.html.*/
+(function(){ 'use strict'; try {
+  var S=window.SGFONTPACK={ busy:false, note:'not run yet' };
+  // ===== EDIT ME: [package, family name, [[weight, style], ...]] =====
+  var FAM=[['orbitron','Orbitron',[[500,'normal'],[700,'normal'],[900,'normal']]],['share-tech-mono','Share Tech Mono',[[400,'normal']]],['inter','Inter',[[400,'normal'],[500,'normal'],[600,'normal'],[700,'normal']]],['playfair-display','Playfair Display',[[500,'normal'],[700,'normal'],[600,'italic']]]];
+  var RANGE={ 'latin':'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD', 'latin-ext':'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF' };
+  var CDN='https://cdn.jsdelivr.net/npm/@fontsource/';
+  var say=function(t){ S.note=t; try{ window.SGENG.chat.sys('\ud83d\udd24 '+t); }catch(e){} };
+  var get=function(u){ return fetch(u).then(function(r){ if(!r.ok) return null; return r.arrayBuffer().then(function(b){ return new Uint8Array(b); }); }).catch(function(){ return null; }); };
+  var CT=null; function crc(u){ var n, k, c, i; if(!CT){ CT=[]; for(n=0;n<256;n++){ c=n; for(k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; CT[n]=c>>>0; } } var x=0xFFFFFFFF; for(i=0;i<u.length;i++) x=CT[(x^u[i])&255]^(x>>>8); return (x^0xFFFFFFFF)>>>0; }
+  function zip(files){ var enc=new TextEncoder(), parts=[], cen=[], off=0; var block=function(len,fill){ var b=new Uint8Array(len); fill(new DataView(b.buffer)); return b; };
+    files.forEach(function(f){ var name=enc.encode(f.name), data=f.data, c=crc(data);
+      var lh=block(30,function(d){ d.setUint32(0,0x04034b50,true); d.setUint16(4,20,true); d.setUint16(12,33,true); d.setUint32(14,c,true); d.setUint32(18,data.length,true); d.setUint32(22,data.length,true); d.setUint16(26,name.length,true); });
+      var ch=block(46,function(d){ d.setUint32(0,0x02014b50,true); d.setUint16(4,20,true); d.setUint16(6,20,true); d.setUint16(14,33,true); d.setUint32(16,c,true); d.setUint32(20,data.length,true); d.setUint32(24,data.length,true); d.setUint16(28,name.length,true); d.setUint32(42,off,true); });
+      parts.push(lh,name,data); cen.push(ch,name); off+=30+name.length+data.length; });
+    var size=cen.reduce(function(a,b){ return a+b.length; },0);
+    var end=block(22,function(d){ d.setUint32(0,0x06054b50,true); d.setUint16(8,files.length,true); d.setUint16(10,files.length,true); d.setUint32(12,size,true); d.setUint32(16,off,true); });
+    return new Blob(parts.concat(cen,[end]),{ type:'application/zip' }); }
+  function build(){ S.busy=true; say('collecting the fonts\u2026'); var jobs=[], files=[], css=[], missing=[];
+    FAM.forEach(function(f){ jobs.push(get(CDN+f[0]+'@5/LICENSE').then(function(d){ if(d) files.push({ name:'fonts/LICENSE-'+f[0]+'.txt', data:d }); else missing.push(f[0]+' licence'); }));
+      f[2].forEach(function(w){ Object.keys(RANGE).forEach(function(sub){ var file=f[0]+'-'+sub+'-'+w[0]+'-'+w[1]+'.woff2'; jobs.push(get(CDN+f[0]+'@5/files/'+file).then(function(d){ if(!d){ if(sub==='latin') missing.push(file); return; } files.push({ name:'fonts/'+file, data:d }); css.push('@font-face{font-family:\''+f[1]+'\';font-style:'+w[1]+';font-weight:'+w[0]+';font-display:swap;src:url('+file+') format(\'woff2\');unicode-range:'+RANGE[sub]+'}'); })); }); }); });
+    Promise.all(jobs).then(function(){ S.busy=false; if(missing.length){ say('fonts.zip NOT made, could not fetch: '+missing.join(', ')+' \u00b7 run /fontpack again'); return; }
+      files.push({ name:'fonts/fonts.css', data:new TextEncoder().encode(css.sort().join('\n')+'\n') });
+      var u=URL.createObjectURL(zip(files)), a=document.createElement('a'); a.href=u; a.download='fonts.zip'; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); URL.revokeObjectURL(u); },8000);
+      say('fonts.zip downloaded ('+files.length+' files). Unzip it and upload the fonts folder beside index.html, reload, then /csp fonts should list no Google links.'); }).catch(function(e){ S.busy=false; say('fontpack failed: '+e); }); }
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg);
+    E.cmd('fontpack',{ h:'/fontpack | status : download fonts.zip to host the fonts in the repo', admin:true, run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x==='status') return S.note; if(S.busy) return 'already working'; build(); return 'collecting\u2026 fonts.zip downloads when ready (/fontpack status)'; } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('fontpack: '+e); } })();
 </script>
 <!--SG:APPEND-->
 </body>
