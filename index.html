@@ -31501,7 +31501,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.299', B=389, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.300', B=390, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -41554,7 +41554,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['CHECK','story','Gönül attacks in the Star Cradle when you go there before the engagement','/gonulraid test, then paste /gonulraid'],
   ['CHECK','race','Race tracks and signs no longer show in the timeline system','fly there'],
   
-  ['OPEN','timeline','Timeline system: its own experience built on the history events','found: the events are in the TLE list (year, era, texts, word pairs) and a timeline panel exists near 3245800; paste /uifind tl-tour to find which script holds the panel'],
+  ['OPEN','timeline','Timeline system: its own experience built on the history events','found: the events are in the TLE list (year, era, texts, word pairs) and a timeline panel exists near 3245800; the panel is in script 19: paste /s1at 19@0 6000, /s1at 19@6000 6000 and /s1at 19@12000 6000'],
   ['CHECK','hud','Dialogue portrait holds its picture when the speaker moves away','talk to a moving bot'],
   ['DONE','hud','Hull, score and computer windows disappear: the sweep in sg-agegate-js was hiding #sg-hud; fixed in b320, the sweep now skips the HUD','when it happens paste /hudcheck'],
   ['CHECK','hud','Mothership sentence window on desktop (it was still on the hidden list)','/mslesson reveal'],
@@ -41601,7 +41601,8 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['DONE','world','One owner for the world height (station and camera jumps)','b227'],
   ['OPEN','launch','Host the fonts ourselves, so player addresses are not sent to Google','b388: run /fontpack, upload the fonts folder from the zip beside index.html, reload, then /csp fonts should list nothing'],
   ['CHECK','launch','Accounts and live play for 16 and over: an under-16 choice on the welcome screen blocks accounts (b387), the shared field, presence and multiplayer chat (b389)','/consent change to under 16 on a test device: no sign-in, no other pilots'],
-  ['OPEN','database','Badge upload fails with 409 on every try and rpc/eid_bind returns 404 (Doctor, b388)','paste /modsrc list badges']];
+  ['OPEN','database','Badge upload fails with 409 on every try (likely the badges table is empty) and rpc/eid_bind returns 404','/manage, ROZETLER, SEED DEFAULTS, reload, check the Doctor; eid_bind still open'],
+  ['CHECK','database','Create class failed: gen_random_bytes not found, the function search path leaves out the extensions schema','run the b390 SQL, then create a class in /teach']];
   var NAMES=[
   ['Co-pilot bubble','#sg-cp · cpSay · hook copilot-bubble','main script, SG40_COPILOT'],
   ['Repeat prompt','SGREPEAT · /repeat','sg-repeat-js'],
