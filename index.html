@@ -23637,7 +23637,7 @@ try { (function(){
     p.innerHTML = '<div class="hh"><span>' + H[1] + ' <small style="font:400 10px Share Tech Mono,monospace;color:#8fd9b4">' + H[2] + '</small></span><div class="hb" data-back="1">\u2039 GER\u0130 \u00b7 BACK</div></div><div class="hg">' + list.map((b, i) => '<div class="sgp-b" data-proxy="' + i + '">' + b.innerHTML + '</div>').join('') + (h === 'settings' ? '<div class="sgp-b" data-keys="1">\u2328 KONTROLLER<small>controls \u00b7 every key is a Turkish verb</small></div>' : '') + '</div><div class="keys"></div>';
     p._list = list; p.classList.add('on'); sgOvD.classList.add('sgp-inhub'); try { soundUI(); } catch(e){} }
   function closeHub(){ const p = sgOvD.querySelector('.sgp-hub'); if (p) p.classList.remove('on'); sgOvD.classList.remove('sgp-inhub'); }
-  sgOvD.addEventListener('click', (e) => { const hb = e.target.closest('[data-hub]'); if (hb){ openHub(hb.dataset.hub); return; } if (e.target.closest('[data-back]')){ closeHub(); return; } const px = e.target.closest('[data-proxy]'); if (px){ const p = sgOvD.querySelector('.sgp-hub'), b = p && p._list && p._list[+px.dataset.proxy]; if (b){ closeHub(); try { b.click(); } catch(x){} } return; } if (e.target.closest('[data-keys]')){ const k = sgOvD.querySelector('.sgp-hub .keys'); if (k){ try { k.innerHTML = sgKeys(); } catch(x){ k.textContent = 'F1 \u00b7 help'; } } } });
+  sgOvD.addEventListener('click', (e) => { const hb = e.target.closest('[data-hub]'); if (hb){ openHub(hb.dataset.hub); return; } if (e.target.closest('[data-back]')){ closeHub(); return; } const px = e.target.closest('[data-proxy]'); if (px){ const p = sgOvD.querySelector('.sgp-hub'), b = p && p._list && p._list[+px.dataset.proxy]; if (b){ const h = b.dataset.hubOf; try { b.click(); } catch(x){} /*b395: stay in the sub-menu; redraw it if the button changed something or rebuilt the menu*/ setTimeout(() => { try { if (S.state === 'pause' && sgOvD.classList.contains('open')) openHub(h); } catch(x){} }, 80); } return; } if (e.target.closest('[data-keys]')){ const k = sgOvD.querySelector('.sgp-hub .keys'); if (k){ try { k.innerHTML = sgKeys(); } catch(x){ k.textContent = 'F1 \u00b7 help'; } } } });
   { const _p = sgPause; sgPause = function(){ _p(); try { if (!sgOvD.querySelector('.sgp-hub.on')) sgOvD.classList.remove('sgp-inhub'); } catch(e){} /*b360: the menu was just rebuilt or closed, so no sub-menu is open; the class used to stay and hide the button grid*/ if (S.state !== 'pause') return; try { apply(); } catch(e){} }; }
   setInterval(() => { try { if (S.state === 'pause' && sgOvD.classList.contains('open')) apply(); } catch(e){} }, 450);
   window.SGPHUB = { HUBS:HUBS, apply:apply, open:openHub, close:closeHub };
@@ -26274,11 +26274,11 @@ await spline.setVariable('probe4',('TEXT('+texts.length+'): '+texts.join(' | ')+
 <script id="sg-mp2-js">
 (function(){ 'use strict'; try {
   var M = window.SGMP; if (!M) return; var ST = M.ST, client = null, chan = null, tries = 0, timer = 0;
-  function teardown(){ try { if (chan && client) client.removeChannel(chan); } catch (e) {} chan = null; }
+  function teardown(){ try { if (chan && client) (chan.__cl || client).removeChannel(chan); } catch (e) {} chan = null; }
   function connect(){ var c = M.cfg(); if (!ST.on || !c.url || !c.key){ ST.status = !ST.on ? 'off' : 'not configured'; return; } if (ST.status === 'joining' || ST.status === 'joined') return; ST.status = 'joining'; ST.err = '';
     M.lib().then(function(sb){ if (!client) client = sb.createClient(c.url, c.key, { auth:{ persistSession:false, autoRefreshToken:false }, realtime:{ params:{ eventsPerSecond:20 } } });
       teardown(); M.shim();
-      chan = client.channel('sgmp:' + ST.room, { config:{ broadcast:{ self:false } } });
+      var W = window.SGWORLD; chan = W && W.room ? W.room(client, W.topic('sgmp:', ST.room), { config:{ broadcast:{ self:false } } }) : client.channel('sgmp:' + ST.room, { config:{ broadcast:{ self:false } } });
       chan.on('broadcast', { event:'m' }, function(p){ var s = p && p.payload && p.payload.s; if (typeof s === 'string') M.relay(s); });
       var mine = chan; chan.subscribe(function(status, err){ if (chan !== mine) return; if (status === 'SUBSCRIBED'){ ST.status = 'joined'; tries = 0; try { if (window.SGENG && SGENG.chat) SGENG.chat.sys('\u2601 Multiplayer: joined room ' + ST.room); } catch (e) {} }
         else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED'){ ST.status = 'error'; ST.err = String(err && err.message || status); retry(); } });
@@ -26294,7 +26294,7 @@ await spline.setVariable('probe4',('TEXT('+texts.length+'): '+texts.join(' | ')+
 (function(){ 'use strict'; try {
   var M = window.SGMP; if (!M) return; var ST = M.ST;
   var peers = function(){ try { return Object.keys(window.SGENG.net.peers).length; } catch (e) { return 0; } };
-  var status = function(){ var c = M.cfg(); return 'multiplayer ' + (ST.on ? 'ON' : 'off') + ' | ' + ST.status + (ST.err ? ' (' + ST.err + ')' : '') + ' | room ' + ST.room + ' | pilots here ' + peers() + ' | sent ' + ST.sent + ' got ' + ST.got + ' | path ' + (ST.path || '-') + ' | config ' + (c.url && c.key ? 'ok' : 'missing url/key (fill DEF in sg-mp-js or /supa url + key)'); };
+  var status = function(){ var c = M.cfg(); return (window.SGWORLD && SGWORLD.privNote ? SGWORLD.privNote() + ' | ' : '') + 'multiplayer ' + (ST.on ? 'ON' : 'off') + ' | ' + ST.status + (ST.err ? ' (' + ST.err + ')' : '') + ' | room ' + ST.room + ' | pilots here ' + peers() + ' | sent ' + ST.sent + ' got ' + ST.got + ' | path ' + (ST.path || '-') + ' | config ' + (c.url && c.key ? 'ok' : 'missing url/key (fill DEF in sg-mp-js or /supa url + key)'); };
   var save = function(){ try { localStorage.setItem('sgmp', JSON.stringify({ on:ST.on, room:ST.room })); } catch (e) {} };
   var n = 0, boot = setInterval(function(){ try { var E = window.SGENG; if (!E || !E.cmd || !E.net){ if (++n > 120) clearInterval(boot); return; } clearInterval(boot);
     E.cmd('mp', { h:'multiplayer: /mp (status) | /mp on | /mp off | /mp room <name>', run:function(a){ a = Array.isArray(a) ? a : String(a || '').split(' '); var x = a[0];
@@ -26927,12 +26927,19 @@ W.cfg = function(){ var c = null; try { c = window.SGMP && SGMP.cfg ? SGMP.cfg()
 /*b389: under 16 has no live play*/ W.young = function(){ var c = window.SGCONSENT; if (c) return !!(c.d && c.d.u16); try { var s = JSON.parse(localStorage.getItem('sg_consent') || 'null'); return !!(s && s.u16); } catch(e){ return false; } };
 W.lib = function(cb){ if (W.young()) return cb(false); if (window.supabase && supabase.createClient) return cb(true); if (W._lib){ W._lib.push(cb); return; } W._lib = [cb]; var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = function(){ var L = W._lib || []; W._lib = null; L.forEach(function(f){ f(!!(window.supabase && supabase.createClient)); }); }; s.onerror = function(){ var L = W._lib || []; W._lib = null; L.forEach(function(f){ f(false); }); }; document.head.appendChild(s); };
 W.client = function(){ if (W._cl) return W._cl; var c = W.cfg(); try { W._cl = supabase.createClient(c.url, c.key, { realtime:{ params:{ eventsPerSecond:20 } } }); } catch(e){ W.reason = 'client: ' + e; } return W._cl; };
+/*b394: class rooms are PRIVATE Realtime channels. The server lets only members, the teacher and co-teachers join (policies on realtime.messages call class_topic_ok). W.topic puts the class code in the channel name (and drops a stale one after you leave a class), W.room makes the channel private when the name holds a code, using a second client that carries the signed-in account. The open field (no class code) is unchanged.*/
+W.tok = function(){ try { return (window.SGACCT && SGACCT.s && SGACCT.s.at) || ''; } catch(e){ return ''; } };
+W.priv_ = {};
+W.topic = function(p, key){ var code = ''; try { code = (window.SGCLASS && SGCLASS.cls && SGCLASS.cls.code) || ''; } catch(e){} key = String(key); if (!code) key = p === 'sgmp:' ? key.replace(/^class-[A-Z0-9]{6}$/, 'turkce-asteroid') : key.replace(/class-[A-Z0-9]{6}:/, ''); else if (key.indexOf('class-' + code) < 0) key = p === 'sgmp:' ? 'class-' + code : 'class-' + code + ':' + key; return p + key; };
+W.classClient = function(){ if (W._ccl) return W._ccl; var c = W.cfg(); W._ccl = supabase.createClient(c.url, c.key, { accessToken:function(){ return Promise.resolve(W.tok() || c.key); }, realtime:{ params:{ eventsPerSecond:20 } } }); setInterval(function(){ try { if (W.tok()) W._ccl.realtime.setAuth(W.tok()); } catch(e){} }, 60000); return W._ccl; };
+W.room = function(cl, topic, opts){ if (!/class-[A-Z0-9]{6}/.test(topic)) return cl.channel(topic, opts); var pc = W.classClient(), kind = topic.slice(0, topic.indexOf(':')); opts.config.private = true; var ch = pc.channel(topic, opts), sub = ch.subscribe; ch.__cl = pc; W.priv_[kind] = 'asking'; ch.subscribe = function(cb){ var go = function(){ sub.call(ch, function(st, err){ W.priv_[kind] = String(st).toLowerCase(); if (cb) cb(st, err); }); }; try { Promise.resolve(pc.realtime.setAuth(W.tok())).then(go, go); } catch(e){ go(); } return ch; }; return ch; };
+W.privNote = function(){ var k = Object.keys(W.priv_); return k.length ? 'private class channels: ' + k.map(function(n){ return (n === 'sgmp' ? 'chat' : 'field') + ' ' + W.priv_[n]; }).join(', ') : 'private class channels: none open'; };
 W.who = function(){ try { var E = window.SGENG; return { id:E.me.id, name:String(E.me.name()).slice(0, 16) }; } catch(e){ return { id:'', name:'Pilot' }; } };
 W.send = function(t, d){ try { if (W.young() || !W.ch || W.chState !== 'joined') return false; var m = W.who(); W.ch.send({ type:'broadcast', event:'w', payload:{ v:1, t:t, from:m.id, name:m.name, ts:Date.now(), d:d || {} } }); return true; } catch(e){ return false; } };
 W.leave = function(){ try { if (W.ch){ var c = W.ch; W.ch = null; W.chState = ''; c.unsubscribe(); } } catch(e){} W.key = ''; W.peers = {}; W.host = null; if (W.setRole) W.setRole('off'); };
 W.join = function(key){ if (W.young()){ if (W.ch) W.leave(); W.reason = 'under 16: no live play'; return; } if (W.key === key && W.ch) return; W.leave(); W.key = key; W.joinedAt = Date.now(); W.deciding = Date.now() + 2500; W.chState = 'joining';
   W.lib(function(ok){ if (!ok){ W.reason = 'supabase lib failed to load'; return; } if (W.key !== key) return; var cl = W.client(); if (!cl) return;
-    var ch = cl.channel('sgw1:' + (W.roomPrefix || '') + key, { config:{ broadcast:{ self:false, ack:false } } }); W.ch = ch;
+    var ch = W.room(cl, W.topic('sgw1:', (W.roomPrefix || '') + key), { config:{ broadcast:{ self:false, ack:false } } }); W.ch = ch;
     ch.on('broadcast', { event:'w' }, function(p){ try { if (!W.young() && W.onMsg) W.onMsg(p && p.payload); } catch(e){ W.say('msg err ' + e); } });
     ch.subscribe(function(st){ if (W.ch !== ch) return; W.chState = st === 'SUBSCRIBED' ? 'joined' : String(st).toLowerCase(); W.say('channel ' + key + ' ' + W.chState); if (W.chState === 'joined') W.send('hb', W.hb ? W.hb(1) : {}); }); }); };
 } catch(e){ (window.SGX = window.SGX || { err:[] }).err.push('world: ' + e); } })();
@@ -27338,7 +27345,13 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
   /*b364: NEXT. When a command answers in parts (modsrc puts "-> next: /modsrc name 6000" in its first line; s1at ends with a line "// next: /s1at ..."), two buttons show above the output: NEXT runs the next part and adds it under what is already there, ALL PARTS runs up to 12 in a row. COPY OUTPUT then copies the parts together.*/
   var NX = { cmd:'', el:null, n:0 };
   function nextFrom(s){ try { var head = s.split('\n').slice(0, 3).join('\n'), m = /->\s*next:\s*\/([^\n]+)/.exec(head) || /(?:^|\n)\/\/ next:\s*\/([^\n]+)\s*$/.exec(s); NX.cmd = m ? m[1].trim() : ''; var o = document.getElementById('sg-doc-out'); if (!o || !o.parentNode) return; if (!NX.el){ NX.el = document.createElement('div'); NX.el.id = 'sg-doc-next'; NX.el.style.cssText = 'display:none;gap:6px;padding:0 12px 6px;flex-wrap:wrap'; NX.el.innerHTML = '<div class="k" data-n="1"></div><div class="k" data-n="all">ALL PARTS</div>'; NX.el.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-n]'); if (!b) return; e.stopPropagation(); nextRun(b.getAttribute('data-n') === 'all'); }); } if (NX.el.nextSibling !== o) o.parentNode.insertBefore(NX.el, o); NX.el.style.display = NX.cmd ? 'flex' : 'none'; if (NX.cmd) NX.el.firstChild.textContent = 'NEXT \u25b8 /' + NX.cmd; } catch(e){} }
-  function nextRun(all){ var n = 0; do { if (!NX.cmd) break; var c = NX.cmd, r; try { r = window.SGENG ? SGENG.run(c) : 'engine missing'; } catch(x){ r = 'Error: ' + x; } NX.n++; out('/' + c + '\n' + (r == null || r === '' ? 'ok' : String(r)), all); /*b381: NEXT shows the new part alone, from its top; ALL PARTS adds them together*/ var ob = document.getElementById('sg-doc-out'); if (ob) ob.scrollTop = all ? ob.scrollHeight : 0; } while (all && ++n < 12); }
+  /*b395: ALL PARTS gathers every part, joins them into one text without the part headers, shows it and copies it*/
+  function allRun(){ try { var o = document.getElementById('sg-doc-out'); if (!o || !NX.cmd) return; var m0 = /^(modsrc\s+\S+)\s+\d+$/.exec(NX.cmd), c = m0 ? m0[1] : NX.cmd, label = c, n = 0;
+    var body = function(r){ return String(r).replace(/^\/(?!\/)[^\n]*\n(?=\/\/)/, '').replace(/^\/\/[^\n]*\n/, '').replace(/\n\/\/ next:[^\n]*\s*$/, ''); };
+    var parts = m0 ? [] : [body(o.textContent)];
+    while (c && n++ < 40){ var r; try { r = window.SGENG ? String(SGENG.run(c)) : 'engine missing'; } catch(x){ r = 'Error: ' + x; } parts.push(body(r)); var m = /->\s*next:\s*\/([^\n]+)/.exec(r.split('\n')[0]) || /(?:^|\n)\/\/ next:\s*\/([^\n]+)\s*$/.exec(r), nx = m ? m[1].trim() : ''; if (nx === c) break; c = nx; }
+    var full = '/' + label + ' (all ' + parts.length + ' parts)\n' + parts.join(''); o.textContent = full; NX.cmd = ''; if (NX.el) NX.el.style.display = 'none'; o.scrollTop = 0; try { navigator.clipboard.writeText(full); } catch(x){} } catch(e){} }
+  function nextRun(all){ if (all) return allRun(); var n = 0; do { if (!NX.cmd) break; var c = NX.cmd, r; try { r = window.SGENG ? SGENG.run(c) : 'engine missing'; } catch(x){ r = 'Error: ' + x; } NX.n++; out('/' + c + '\n' + (r == null || r === '' ? 'ok' : String(r)), all); /*b381: NEXT shows the new part alone, from its top; ALL PARTS adds them together*/ var ob = document.getElementById('sg-doc-out'); if (ob) ob.scrollTop = all ? ob.scrollHeight : 0; } while (all && ++n < 12); }
   /*b359: recent commands. The last 30 commands run from this box are kept on this device (sg_dochist); a line that starts with admin is never kept. The newest eight show as chips above the box: tap one to put it back in the box. Arrow up and down walk through them when no suggestion list is open.*/
   var HK = 'sg_dochist', HIST = [], hix = -1; try { var h0 = JSON.parse(localStorage.getItem(HK) || '[]'); if (Array.isArray(h0)) HIST = h0.filter(function(x){ return typeof x === 'string'; }).slice(0, 30); } catch(e){}
   function histPaint(){ try { var el = document.getElementById('sg-doc-hist'); if (!el) return; el.textContent = ''; HIST.slice(0, 8).forEach(function(c, n){ var b = document.createElement('span'); b.setAttribute('data-h', n); b.textContent = '/' + (c.length > 28 ? c.slice(0, 27) + '…' : c); b.title = '/' + c; b.style.cssText = 'cursor:pointer;border:1px solid #3a4a56;color:#9fe8ff;padding:1px 7px;font-size:11px;white-space:nowrap'; el.appendChild(b); }); } catch(e){} }
@@ -28716,7 +28729,9 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-guard-js">
 /*SG_GUARD: core containers can never be hidden by the dev-card tagger; pause menu stays folded into its hubs*/
 (function(){ 'use strict'; try {
-  var st = document.createElement('style'); st.textContent = '#app.sg-devcard{display:flex!important}#board.sg-devcard,#sg-hud.sg-devcard{display:block!important}#sg-ov.sg-devcard.open{display:flex!important}body #sg-ov .sgp-g .sgp-b.sgp-fold{display:none!important}body #sg-ov.sgp-inhub .sgp-g{display:none!important}'; document.head.appendChild(st);
+  /*b395: windows opened from the pause menu sit above it; the settings window is moved beside the menu if it is boxed in elsewhere*/
+  setInterval(function(){ try { var p = document.getElementById('set-panel'), ov = document.getElementById('sg-ov'); if (p && ov && p.classList.contains('open') && ov.classList.contains('open') && p.parentNode !== ov.parentNode) ov.parentNode.appendChild(p); } catch(e){} }, 200);
+  var st = document.createElement('style'); st.textContent = 'body:has(#sg-ov.open) #set-panel.open,body:has(#sg-ov.open) #drawer.open,body:has(#sg-ov.open) #grammar-panel.open,body:has(#sg-ov.open) #legend-panel.open,body:has(#sg-ov.open) #convo-panel.open,body:has(#sg-ov.open) #tx-panel.open,body:has(#sg-ov.open) #tl-panel.open{z-index:75!important}#app.sg-devcard{display:flex!important}#board.sg-devcard,#sg-hud.sg-devcard{display:block!important}#sg-ov.sg-devcard.open{display:flex!important}body #sg-ov .sgp-g .sgp-b.sgp-fold{display:none!important}body #sg-ov.sgp-inhub .sgp-g{display:none!important}'; document.head.appendChild(st);
   var g = function(n){ try { return window.SGAPI && SGAPI.get ? SGAPI.get(n) : undefined; } catch(e){ return undefined; } };
   setInterval(function(){ try {
     document.querySelectorAll('#app.sg-devcard,#board.sg-devcard,#sg-hud.sg-devcard,#sg-ov.sg-devcard,#toolbar.sg-devcard').forEach(function(el){ el.classList.remove('sg-devcard'); });
@@ -31501,7 +31516,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.303', B=393, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.305', B=395, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -41443,6 +41458,12 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
 (function(){ 'use strict'; try {
   var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
   var BUILD=325, LIST=[
+  ['CHECK','safety','b394: class field, chat and positions use private server channels; only members, the teacher and co-teachers are let in','run the realtime SQL before uploading; then /mp in two class accounts and one outsider'],
+  ['CHECK','class','b393 teacher approval and co-teacher settings are in running code; sg-classmore-js is an unfinished second copy and stays switched off','run the b393 SQL, ask to join from a second account, then /teach'],
+  ['CHECK','hud','b395: pause sub-menus stay open after a button; settings and side windows sit above the pause menu','pause, open each section, press its buttons'],
+  ['CHECK','doctor','b395: ALL PARTS joins every part into one text and copies it','/modsrc doctor, then ALL PARTS'],
+  ['OPEN','feature','Learning path: live progress on goals such as collect 10 animals','paste /modsrc list path and /s1src find Learning Path'],
+  ['OPEN','party','A party member who logs off must leave the party','paste /modsrc partyprune'],
   ['CHECK','event','Old comet engine switched off (b385); /comet is the fading-words command again','/comet, then /comet2 spawn fire'],
   ['OPEN','event','City comet showers and comet catch may still expect the old comet engine','paste /uifind SGCOMETS'],
   ['CHECK','security','Security 4: /keyscan looks for secret keys in the page (b385); the repo history still needs a look','/keyscan'],
@@ -42394,7 +42415,7 @@ P.reg('boxmove','move a HUD box up or down on this device: /boxmove · list · c
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('friendquest: '+e); } })();
 </script>
-<script id="sg-classmore-js">
+<script id="sg-classmore-js" type="text/plain">
 /*SG_CLASSMORE (b393): teacher approval to join a class, and what co-teachers may do (set by the main teacher). Adds two sections to the /teach dashboard. The database enforces both (b393 SQL: trigger class_members_gate, functions class_may, class_ask, class_admin, class_admit, class_settings). Without that SQL, joining works as before.*/
 (function(){ 'use strict'; try {
   var top=window.SGCLASSTOP; if(!top||!top.rpc) return;
@@ -42421,6 +42442,8 @@ P.reg('boxmove','move a HUD box up or down on this device: /boxmove · list · c
     if(v==='save'){ var perms={}, ap=true; [].forEach.call(box.querySelectorAll('[data-cmk]'),function(i){ var k=i.getAttribute('data-cmk'); if(k==='approve') ap=i.checked; else perms[k]=i.checked; }); job=raw('class_settings',{ p_class:cls, p_approve:ap, p_perms:perms }); }
     else job=raw('class_admit',{ p_class:cls, p_user:b.getAttribute('data-u'), p_ok:v==='yes' });
     job.then(function(){ if(v==='save') note('Saved.'); var r=el.querySelector('[data-a=re]'); if(r) r.click(); }).catch(function(x){ note('Failed: '+(x&&x.message||x)); }); }
-  M
+  
+</script>
+<!--SG:APPEND-->
 </body>
 </html>
