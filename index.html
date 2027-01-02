@@ -26280,7 +26280,7 @@ await spline.setVariable('probe4',('TEXT('+texts.length+'): '+texts.join(' | ')+
       teardown(); M.shim();
       chan = client.channel('sgmp:' + ST.room, { config:{ broadcast:{ self:false } } });
       chan.on('broadcast', { event:'m' }, function(p){ var s = p && p.payload && p.payload.s; if (typeof s === 'string') M.relay(s); });
-      chan.subscribe(function(status, err){ if (status === 'SUBSCRIBED'){ ST.status = 'joined'; tries = 0; try { if (window.SGENG && SGENG.chat) SGENG.chat.sys('\u2601 Multiplayer: joined room ' + ST.room); } catch (e) {} }
+      var mine = chan; chan.subscribe(function(status, err){ if (chan !== mine) return; if (status === 'SUBSCRIBED'){ ST.status = 'joined'; tries = 0; try { if (window.SGENG && SGENG.chat) SGENG.chat.sys('\u2601 Multiplayer: joined room ' + ST.room); } catch (e) {} }
         else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED'){ ST.status = 'error'; ST.err = String(err && err.message || status); retry(); } });
       M.setSend(function(s){ if (!chan || ST.status !== 'joined') return; try { chan.send({ type:'broadcast', event:'m', payload:{ s:s } }); ST.sent++; } catch (e) {} });
     }).catch(function(e){ ST.status = 'error'; ST.err = String(e && e.message || e); retry(); }); }
@@ -26932,7 +26932,7 @@ W.send = function(t, d){ try { if (W.young() || !W.ch || W.chState !== 'joined')
 W.leave = function(){ try { if (W.ch){ var c = W.ch; W.ch = null; W.chState = ''; c.unsubscribe(); } } catch(e){} W.key = ''; W.peers = {}; W.host = null; if (W.setRole) W.setRole('off'); };
 W.join = function(key){ if (W.young()){ if (W.ch) W.leave(); W.reason = 'under 16: no live play'; return; } if (W.key === key && W.ch) return; W.leave(); W.key = key; W.joinedAt = Date.now(); W.deciding = Date.now() + 2500; W.chState = 'joining';
   W.lib(function(ok){ if (!ok){ W.reason = 'supabase lib failed to load'; return; } if (W.key !== key) return; var cl = W.client(); if (!cl) return;
-    var ch = cl.channel('sgw1:' + key, { config:{ broadcast:{ self:false, ack:false } } }); W.ch = ch;
+    var ch = cl.channel('sgw1:' + (W.roomPrefix || '') + key, { config:{ broadcast:{ self:false, ack:false } } }); W.ch = ch;
     ch.on('broadcast', { event:'w' }, function(p){ try { if (!W.young() && W.onMsg) W.onMsg(p && p.payload); } catch(e){ W.say('msg err ' + e); } });
     ch.subscribe(function(st){ if (W.ch !== ch) return; W.chState = st === 'SUBSCRIBED' ? 'joined' : String(st).toLowerCase(); W.say('channel ' + key + ' ' + W.chState); if (W.chState === 'joined') W.send('hb', W.hb ? W.hb(1) : {}); }); }); };
 } catch(e){ (window.SGX = window.SGX || { err:[] }).err.push('world: ' + e); } })();
@@ -31501,7 +31501,7 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
 <script id="sg-build-js">
 /*SG_BUILD: the ONE place the version lives. Bump V and B here; everything else (stamp, /version, Guide, News) reads SGVER which is re-pointed at this object. Earlier bump scripts changed values a locked getter had already captured — hence the stale stamp.*/
 (function(){ 'use strict'; try {
-  var V='0.8.300', B=390, LABEL='Alpha v'+V+' \u00b7 b'+B;
+  var V='0.8.303', B=393, LABEL='Alpha v'+V+' \u00b7 b'+B;
   var BU=window.SGBUILD={ v:V, build:B, label:LABEL, str:function(){ return 'v'+V+' \u00b7 b'+B; }, fixes:0, mode:'' };
   function repoint(){ try{ var S=window.SGVER; if(!S){ window.SGVER={ v:V, build:B, LOG:[], str:function(){ return BU.str(); } }; BU.mode='created'; return; } var ok=true; ['v','build','str'].forEach(function(k){ try{ Object.defineProperty(S,k,{ configurable:true, enumerable:true, get:function(){ return k==='v'?V:k==='build'?B:function(){ return BU.str(); }; }, set:function(){} }); }catch(e){ ok=false; } }); BU.mode=ok?'repointed':'partial'; if(!ok){ try{ var NS={}; Object.keys(S).forEach(function(k){ if(['v','build','str'].indexOf(k)<0) NS[k]=S[k]; }); NS.v=V; NS.build=B; NS.str=function(){ return BU.str(); }; NS.LOG=S.LOG||[]; window.SGVER=NS; BU.mode='replaced'; }catch(e2){} } }catch(e){} }
   repoint();
@@ -32095,8 +32095,8 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
   function rpc(fn, body){ var n = net(), t = jwt(); if (!n.url || !t) return Promise.reject('sign in first'); return fetch(n.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:n.key, Authorization:'Bearer ' + t }, body:JSON.stringify(body || {}) }).then(function(r){ return r.text().then(function(x){ var v = null; try { v = JSON.parse(x); } catch(e){ v = x; } if (!r.ok) throw (v && v.message) || x; return v; }); }); }
   function sel(path){ var n = net(), t = jwt(); if (!n.url || !t) return Promise.reject('sign in first'); return fetch(n.url.replace(/\/+$/, '') + '/rest/v1/' + path, { headers:{ apikey:n.key, Authorization:'Bearer ' + t } }).then(function(r){ return r.json(); }); }
   // ---- class instance: room + rules
-  function applyRules(){ try { var cls = C.cls, MP = window.SGMP; if (MP){ var room = cls ? ('class-' + cls.code) : (MP.defRoom || MP.room0 || 'turkce-asteroid'); if (!MP.room0) MP.room0 = MP.room || 'turkce-asteroid'; if (MP.room !== room){ MP.room = room; try { if (MP.join) MP.join(); else if (MP.connect) MP.connect(); } catch(e){} } }
-    var W = window.SGWORLD; if (W && cls) W.roomPrefix = 'class-' + cls.code + ':';
+  function applyRules(){ try { var cls = C.cls, MP = window.SGMP; if (MP){ /*b392: sg-mp2 opens sgmp:ST.room, so the class room is set there and the channel rejoined*/ var st = MP.ST, room = cls ? ('class-' + cls.code) : ((MP.DEF && MP.DEF.room) || 'turkce-asteroid'); if (st && st.room !== room && (cls || /^class-/.test(st.room))){ st.room = room; try { if (st.on && st.status !== 'idle' && MP.connect){ MP.disconnect(); st.status = 'idle'; MP.connect(); } } catch(e){} } }
+    /*b391: the world module reads roomPrefix; rejoin when it changes so the field is the class's own*/ var W = window.SGWORLD; if (W){ var px = cls ? ('class-' + cls.code + ':') : ''; if ((W.roomPrefix || '') !== px){ W.roomPrefix = px; if (W.ch){ var wk = W.key; W.leave(); if (wk) W.join(wk); } } }
     document.body.classList.toggle('sg-class', !!cls); document.body.classList.toggle('sg-class-nochat', !!(cls && cls.rules && cls.rules.chat === false)); document.body.classList.toggle('sg-class-study', !!(cls && cls.rules && cls.rules.study_only));
     try { var A = window.SGARENA; if (A && cls && cls.rules && cls.rules.pvp === false) A.allow = false; else if (A) A.allow = true; } catch(e){}
   } catch(e){} }
@@ -32104,12 +32104,14 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
   var badge = document.createElement('div'); badge.id = 'sg-clsb'; document.body.appendChild(badge);
   function paintBadge(){ badge.textContent = C.cls ? ('\ud83c\udf93 SINIF \u00b7 ' + C.cls.name + ' \u00b7 ' + C.cls.code) : ''; }
   // ---- join / leave
-  function join(code){ code = String(code || '').trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(code)) return Promise.resolve('Code is 6 letters/digits, e.g. /class join K7PQ2M'); return rpc('class_join', { p_code:code }).then(function(r){ C.cls = r; save(); applyRules(); paintBadge(); try { g('toast')('<b>\ud83c\udf93 ' + esc(r.name) + '</b> \u00b7 you joined the class \u2014 classmates share your sky now'); g('speak')('S\u0131n\u0131fa ho\u015f geldin'); } catch(e){} return 'Joined ' + r.name + ' (' + r.code + ').'; }).catch(function(e){ return 'Join failed: ' + e; }); }
+  /*b393: a join is a request until the teacher lets the student in (SGCLASSTOP.gate)*/
+  function join(code){ var T = window.SGCLASSTOP; if (!T || !T.gate) return joinNow(code); return T.gate(code).then(function(ok){ return ok ? joinNow(code) : T.WAITMSG; }).catch(function(e){ return 'Join failed: ' + (e && e.message || e); }); }
+  function joinNow(code){ code = String(code || '').trim().toUpperCase(); if (!/^[A-Z0-9]{6}$/.test(code)) return Promise.resolve('Code is 6 letters/digits, e.g. /class join K7PQ2M'); return (window.SGCLASSGATE ? SGCLASSGATE.ask(code) : Promise.resolve(false)).then(function(wait){ if (wait) return 'Request sent: your teacher has to let you in.'; return rpc('class_join', { p_code:code }).then(function(r){ C.cls = r; save(); applyRules(); paintBadge(); try { g('toast')('<b>\ud83c\udf93 ' + esc(r.name) + '</b> \u00b7 you joined the class \u2014 classmates share your sky now'); g('speak')('S\u0131n\u0131fa ho\u015f geldin'); } catch(e){} return 'Joined ' + r.name + ' (' + r.code + ').'; }); }).catch(function(e){ return 'Join failed: ' + (e && e.message || e); }); }
   function leave(){ return rpc('class_leave', {}).then(function(){ C.cls = null; save(); applyRules(); paintBadge(); return 'Left the class.'; }).catch(function(e){ return 'Leave failed: ' + e; }); }
   function refresh(){ return rpc('class_mine', {}).then(function(r){ C.teacher = !!(r && r.teacher); C.my = (r && r.classes) || []; var m = r && r.member; if (m){ C.cls = m; save(); } else if (C.cls && r && r.member === null){ C.cls = null; save(); } applyRules(); paintBadge(); return r; }).catch(function(e){ C.err = String(e); }); }
   // ---- teacher dashboard
   var el = null, cur = null;
-  function dash(){ if (!el){ el = document.createElement('div'); el.id = 'sg-teach'; document.body.appendChild(el); el.addEventListener('click', onClick); el.addEventListener('keydown', function(e){ e.stopPropagation(); }); } el.classList.add('open'); paint(); }
+  function dash(){ if (!el){ el = document.createElement('div'); el.id = 'sg-teach'; document.body.appendChild(el); el.addEventListener('click', onClick); el.addEventListener('click', gateClick); el.addEventListener('change', gateChange); el.addEventListener('keydown', function(e){ e.stopPropagation(); }); } el.classList.add('open'); paint(); }
   function paint(){ if (!el) return; var cls = C.my.filter(function(c){ return c.id === cur; })[0] || C.my[0]; cur = cls ? cls.id : null;
     var head = '<div class="h"><span>\ud83c\udf93 \u00d6\u011eRETMEN PANEL\u0130 \u00b7 TEACHER DASHBOARD</span><div class="k" data-a="pack">PAKET \u00b7 word pack</div><div class="k" data-a="links">BA\u011eLANTI \u00b7 links</div><div class="k" data-a="csv">CSV</div><div class="k" data-a="new">+ SINIF \u00b7 NEW CLASS</div><div class="k" data-a="re">\u21bb</div><div class="k" data-a="x">\u2715</div></div>';
     if (!C.teacher) { el.innerHTML = head + '<div style="padding:14px">You are not a teacher yet. An admin runs <b>/teach grant Name#tag</b> (or inserts into the <code>teachers</code> table).</div>'; return; }
@@ -32119,8 +32121,22 @@ var tries = 0, reg = setInterval(function(){ try { var E = window.SGENG; if (!E 
     var ann = '<div class="sec">DUYURU \u00b7 ANNOUNCE</div><div style="padding:0 14px 8px;display:flex;gap:6px"><input id="tc-ann" placeholder="Bug\u00fcn 10 yeni kelime! \u00b7 message to the class" style="flex:1"><div class="k" data-a="ann">G\u00d6NDER</div></div>';
     var rows = C.roster.map(function(s){ return '<tr><td>' + esc(s.callsign || '?') + '#' + esc(s.tag || '') + '</td><td>' + (s.level | 0) + '</td><td>' + (s.words | 0) + '</td><td>' + (s.rank | 0) + '</td><td>' + esc(s.sys || '-') + '</td><td>' + (s.last_seen ? ago(s.last_seen) : '-') + '</td><td><span class="k" data-kick="' + s.user_id + '">\u00e7\u0131kar</span></td></tr>'; }).join('');
     var roster = '<div class="sec">\u00d6\u011eRENC\u0130LER \u00b7 STUDENTS (' + C.roster.length + ') \u00b7 join code <b style="color:#fff;font-size:14px">' + cls.code + '</b> \u2014 students type <code>/class join ' + cls.code + '</code></div><table><tr><th>pilot</th><th>level</th><th>words</th><th>rank</th><th>system</th><th>seen</th><th></th></tr>' + (rows || '<tr><td colspan="7" style="color:#8fd9b4">nobody yet</td></tr>') + '</table><div style="padding:8px 14px;color:#8fd9b4;font-size:11px">Class instance: classmates share one sky (room class-' + cls.code + '), one chat, their own leaderboard. PAKET adds your own words, CSV saves this list, BA\u011eLANTI shares the class with a co-teacher.</div>';
-    el.innerHTML = head + tabs + rules + ann + roster; }
+    el.innerHTML = head + tabs + rules + ann + roster; if (window.SGCLASSGATE && SGCLASSGATE.extra) SGCLASSGATE.extra(el, cls); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  /*b393: students waiting to be let in, and what co-teachers may do (the class owner decides). Both are enforced by the database. The panel sits under the class tabs after each dashboard draw.*/
+  var GT = {}, PERMS = [['approve', 'Öğrenci kabul et · let students in'], ['words', 'Kelime ekle/sil · add and delete words'], ['announce', 'Duyuru · announce'], ['rules', 'Kuralları değiştir · change rules'], ['kick', 'Öğrenci çıkar · remove students']];
+  var paint0 = paint; paint = function(){ paint0(); gatePaint(); };
+  function gateHtml(id){ var d = GT[id]; if (!d) return ''; if (d.err) return '<div style="padding:6px 14px;color:#ffb347">' + esc(d.err) + '</div>'; var can = d.owner || d.perms.approve;
+    var h = '<div class="sec">BEKLEYENLER · WAITING TO JOIN (' + d.list.length + ')' + (can && d.list.length > 1 ? ' <span class="k" data-g="all">HEPSİNİ AL · LET ALL IN</span>' : '') + '</div><div style="padding:0 14px 8px">' + (d.list.map(function(s){ return '<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><span style="flex:1">' + esc(s.callsign || '?') + '#' + esc(s.tag || '') + ' <small style="color:#8fd9b4">L' + (s.level | 0) + '</small></span>' + (can ? '<span class="k" data-g="ok" data-u="' + esc(s.user_id) + '">AL · LET IN</span><span class="k" data-g="no" data-u="' + esc(s.user_id) + '">REDDET · DECLINE</span>' : '') + '</div>'; }).join('') || '<span style="color:#8fd9b4">nobody is waiting</span>') + '</div>';
+    if (d.owner) h += '<div class="sec">YARDIMCI ÖĞRETMENLER · CO-TEACHERS MAY</div><div style="padding:0 14px 8px;display:flex;gap:12px;flex-wrap:wrap">' + PERMS.map(function(p){ return '<label><input type="checkbox" data-cp="' + p[0] + '"' + (d.perms[p[0]] ? ' checked' : '') + '> ' + p[1] + '</label>'; }).join('') + '</div>';
+    return h; }
+  function gateShow(id){ var b = el && el.querySelector('#tc-gate'); if (b && cur === id) b.innerHTML = gateHtml(id); }
+  function gateLoad(id){ var old = GT[id]; if (old && Date.now() - old.at < 5000) return; if (old) old.at = Date.now(); Promise.all([rpc('class_perms', { p_class:id }), rpc('class_pending', { p_class:id })]).then(function(r){ GT[id] = { at:Date.now(), owner:!!(r[0] && r[0].owner), perms:(r[0] && r[0].perms) || {}, list:Array.isArray(r[1]) ? r[1] : [] }; gateShow(id); }).catch(function(e){ GT[id] = { at:Date.now(), perms:{}, list:[], err:/Could not find the function/i.test(String(e)) ? 'Run the class approval SQL to turn on join requests and co-teacher settings.' : String(e) }; gateShow(id); }); }
+  function gatePaint(){ if (!el || !cur || !C.teacher) return; if (!el.querySelector('#tc-gate')){ var h = el.querySelector('.h'), tabs = h && h.nextElementSibling; if (!tabs) return; var box = document.createElement('div'); box.id = 'tc-gate'; el.insertBefore(box, tabs.nextSibling); } gateShow(cur); gateLoad(cur); }
+  function gateClick(e){ var t = e.target.closest('[data-g]'); if (!t || !cur) return; var id = cur, d = t.dataset, list = d.g === 'all' ? ((GT[id] && GT[id].list) || []).map(function(s){ return s.user_id; }) : [d.u]; t.textContent = '…';
+    list.reduce(function(p, u){ return p.then(function(){ return rpc('class_decide', { p_class:id, p_user:u, p_ok:d.g !== 'no' }); }); }, Promise.resolve()).then(function(){ if (GT[id]) GT[id].at = 0; gateLoad(id); }).catch(function(x){ alert('Failed: ' + x); }); }
+  function gateChange(e){ var t = e.target, key = t && t.dataset && t.dataset.cp; if (!key || !cur || !GT[cur]) return; var id = cur, P = GT[id].perms; P[key] = !!t.checked; rpc('class_co_perms', { p_class:id, p_perms:P }).catch(function(x){ alert('Save failed: ' + x); GT[id].at = 0; gateLoad(id); }); }
+  setInterval(function(){ if (el && el.classList.contains('open') && cur && C.teacher) gateLoad(cur); }, 20000);
   function ago(t){ var s = Math.round((Date.now() - new Date(t).getTime())/1000); return s < 90 ? 'now' : s < 3600 ? Math.round(s/60) + 'm' : s < 86400 ? Math.round(s/3600) + 'h' : Math.round(s/86400) + 'd'; }
   function loadRoster(){ if (!cur) return Promise.resolve(); return rpc('class_roster', { p_class:cur }).then(function(r){ C.roster = Array.isArray(r) ? r : []; paint(); }).catch(function(e){ C.err = String(e); }); }
   function onClick(e){ var t = e.target.closest('[data-a],[data-c],[data-kick]'); if (!t) return; var d = t.dataset;
@@ -33999,7 +34015,18 @@ var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd)
   var myUid=function(){ try{ return ((JSON.parse(localStorage.getItem('sg_acct')||'{}')||{}).user||{}).id||''; }catch(e){ return ''; } };
   var base=function(){ var N=window.SGNET; return { url:(window.SGACCT&&SGACCT.url)||(N&&N.url)||(window.SGSUPA&&SGSUPA.C&&SGSUPA.C.url)||'', key:(window.SGACCT&&SGACCT.key)||(N&&N.key)||(window.SGSUPA&&SGSUPA.C&&SGSUPA.C.key)||'' }; };
   function rpc(fn,body){ var b=base(), t=jwt(); if(!b.url||!t) return Promise.reject(new Error('sign in first')); return fetch(b.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{ method:'POST', headers:{ 'Content-Type':'application/json', apikey:b.key, Authorization:'Bearer '+t }, body:JSON.stringify(body||{}) }).then(function(r){ return r.text().then(function(x){ var j=null; try{ j=JSON.parse(x); }catch(e){} if(!r.ok) throw new Error((j&&(j.message||j.hint))||x.slice(0,140)); return j; }); }); }
-  T.rpc=rpc; T.jwt=jwt; T.uid=myUid; T.base=base;
+  T.jwt=jwt; T.uid=myUid; T.base=base;
+  /*b393: joining a class needs the teacher's yes. Enforced in the database (trigger class_members_gate); here a join becomes a request, and the student's game finishes the join once it is approved. Codes being waited for are kept in sg_classwait.*/
+  var WK='sg_classwait';
+  var waits=function(){ try{ var a=JSON.parse(localStorage.getItem(WK)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
+  var keep=function(a){ try{ if(a.length) localStorage.setItem(WK,JSON.stringify(a.slice(-5))); else localStorage.removeItem(WK); }catch(e){} };
+  var say=function(t){ try{ window.SGENG.chat.sys('\ud83c\udf93 '+t); }catch(e){} };
+  T.WAITMSG='İstek gönderildi, öğretmenin onayı bekleniyor · request sent, your teacher has to let you in';
+  T.gate=function(code){ code=String(code||'').trim().toUpperCase(); return rpc('class_request',{ p_code:code }).then(function(q){ if(!q||q.status!=='pending') return true; var a=waits().filter(function(c){ return c!==code; }); a.push(code); keep(a); return false; },function(e){ if(/Could not find the function/i.test(String(e&&e.message||e))) return true; throw e; }); };
+  T.rpc=function(fn,body){ if(fn!=='class_join'&&fn!=='class_join_multi') return rpc(fn,body); return T.gate(body&&body.p_code).then(function(ok){ if(!ok) throw new Error(T.WAITMSG); return rpc(fn,body); }); };
+  function enter(r){ rpc('class_join_multi',{ p_code:r.code }).then(function(j){ var L=window.SGCLASSLINK, C=window.SGCLASS, id=j&&j.id; say('Öğretmenin seni sınıfa aldı · your teacher let you in: '+r.name); if(L&&L.switchTo&&id) return L.switchTo(id); if(C&&C.refresh) return C.refresh(); }).catch(function(e){ T.err=String(e&&e.message||e); }); }
+  function poll(all){ if(!jwt()||(!all&&!waits().length)) return; rpc('class_my_requests').then(function(rows){ if(!Array.isArray(rows)) return; var by={}; rows.forEach(function(r){ by[r.code]=r; }); var left=[]; waits().forEach(function(c){ if(!by[c]) say('Sınıf isteğin kabul edilmedi · your class request was not accepted ('+c+')'); else if(by[c].status==='pending') left.push(c); }); keep(left); rows.forEach(function(r){ if(r.status==='approved') enter(r); }); }).catch(function(e){ T.err=String(e&&e.message||e); }); }
+  setTimeout(function(){ poll(true); },12000); setInterval(function(){ poll(false); },45000);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('classtop: '+e); } })();
 </script>
 <script id="sg-classtop2-js">
@@ -40855,7 +40882,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['ADMIN BAR · bottom-left buttons (✎ Editor and 🔎 Inspector F8 are not commands)','cmds|📋 Commands button;storymap|🗺 Story map button;tree|🌳 Story tree button;tabs|🗂 Quest data button;text|📝 Text studio button;sound|🎚 Sound mixer button;connections|🔗 Word connections button;console|🖥 Engine console button'],
   ['READ THE GAME · find code and elements','modsrc|read any sg- module: /modsrc list <word>, /modsrc <name> [offset];s1src|main script: list <word>, fn <name> [last], find <text>;s1at|main script by position: /s1at <offset> <length>;uifind|which element shows a word, and which module made it;uiat|everything in a screen region: /uiat top in 6, then /uiat out;cssfind|text printed by style sheets;retired|retired modules with their headers;docfill|Boot Doctor command suggestions and COPY OUTPUT;index|this list: topics, search, md;almnew|new Almanac sections and the framed ship gallery'],
   ['TRACE A FAULT','hwatch|world height watcher, dump <global>, src <line:col>, lock <system> <h>;camwatch|camera jumps with the code that caused them;warplog|every system change and who asked for it, holes off|on;toasts|what fills the bottom centre;sysaudit|what runs in this system: /sysaudit, wait 10 s, /sysaudit out, hide <name>;dupes|duplicate ids, removes extra score boxes;duptrace|who creates the duplicate score box;musicdiag|music settings and engine state, fix;intjwt|admin token on settings writes;gmquiet|missing GM table guard;savegate|cloud save held while signed out;samewrite|identical saves skipped;shiptrace|who draws the basic ship shape outside the hangar hull swap;phonecheck|what receives touches on the phone controls, and what is wider than the screen'],
-  ['WORLD AND SHIP','worldowner|one owner for the world height;noalt|old altitude bar removed;holeportal|black holes as portals, gate on|off, test;npcsafe|friendly ships shielded from stray shots;talkpic|portrait beside the dialogue;lookkeep|flying ship kept equal to the hangar hull;artwire|ship and asteroid art from files;parts|ship parts (badge removed, warning kept)'],
+  ['WORLD AND SHIP','capsules|timeline events as capsules in the timeline system, go;friendquest|the make-a-friend quest in the starter system;worldowner|one owner for the world height;noalt|old altitude bar removed;holeportal|black holes as portals, gate on|off, test;npcsafe|friendly ships shielded from stray shots;talkpic|portrait beside the dialogue;lookkeep|flying ship kept equal to the hangar hull;artwire|ship and asteroid art from files;parts|ship parts (badge removed, warning kept)'],
   ['HUD','ticker|status lines in the BILGISAYAR row, gap <s>;lexcycle|definition box: kind once, then examples;shippill|pills beside the ship, route on|off;focus|notice pacing, quests held during rings and battles;hudwidth|one window width per side;deskradar|desktop radar on top of the HUD;radarright|roster chip lifted above the radar;qwright|quest window under the score card;winhide|click a window to hide it, hooks, show all;mslwin|mothership sentence window: minimise, open;mapinfo|edge pointer pills follow the radar: off, on, auto;hudone|one score card, updated in place;tray|phone side tray: star systems, pilots, sentence, hook <name>;chatcheck|phone chat window state;chatfit|phone chat text placed inside the chat window;startpick|start-menu system choice against the saved last system;fieldtidy|stuck word asteroids removed, floating texts spaced;tapcheck|what receives each tap on the phone;arrive|loading curtain on start and on arrival;loading|loading screen pictures and tips: log, sample;profile|admin save profiles: test, main, reset;doccopy|what COPY OUTPUT copies: the last command and its answer;chassisgate|companion picker opens by itself once, after another chassis unlocks;circuit|race circuit in Zaman: four tracks, unlock order, cup standings;dragonfix|Fire Dragon with an empty health bar is finished off;battleclear|friendly-ship shot shield off during dragon and mothership fights;nebcloud|nebula clouds behind the Star Cradle;tasks|the running list of open work, waiting items and recent fixes: all, md;pass302|Grand Prix roster, cloud rim in the Star Cradle, phone chat hold;pass303|Star Cradle pad buildings and rim art hidden, frozen comets removed;hudcheck|why a HUD window is missing, and the watchdog that restores it;repeat|co-pilot asks you to say a destroyed word aloud: test, off, on;timeprobe|shape of the timeline events, for building the timeline system;rehber|the player guide: goal, story, characters, controls, learning path, universe, events;gonulraid|Gönül attacks in the Star Cradle before the engagement: test;chatflick|records what changes while the phone chat flickers;atmobar|atmosphere pill;chassis|companion picker, open'],
   ['FILES AND SPLIT','pack|pack map: plan, import, freeze;packbuild|build core + packs + manifest;loader|pack loader status, retry, errors;gh|save art, sound or a voice line to the repo;scaffold|folder tree zip with blank art;fontpack|the fonts as a zip to host ourselves;assets|which art files are loaded;art|game, files or auto;soundfiles|sound files switch, scaffold;parallax|background layers per system;dictjson|dictionary as JSON for other apps;integrity|release hash, record;alpha|alpha checklist'],
   ['ACCOUNTS AND SOCIAL','consent|age group and permissions, change;policy|privacy note, md;squad|invite by e-mail;recruit|quick invite;visible|who can see you: all or off;presence|roster and study room report;party|party, diag;partyquest|a word for each member;card|pilot card picture;streak|daily streak;title|titles to wear;report|support tickets;reportmail|ticket sender and the e-mail function'],
@@ -41554,7 +41581,7 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['CHECK','story','Gönül attacks in the Star Cradle when you go there before the engagement','/gonulraid test, then paste /gonulraid'],
   ['CHECK','race','Race tracks and signs no longer show in the timeline system','fly there'],
   
-  ['OPEN','timeline','Timeline system: its own experience built on the history events','found: the events are in the TLE list (year, era, texts, word pairs) and a timeline panel exists near 3245800; the panel is in script 19: paste /s1at 19@0 6000, /s1at 19@6000 6000 and /s1at 19@12000 6000'],
+  ['CHECK','timeline','Timeline system: its own experience built on the history events','found: the events are in the TLE list (year, era, texts, word pairs) and a timeline panel exists near 3245800; b391: capsules on a line of eras in the timeline system; fly to one and press K, the panel opens on that event; /capsules'],
   ['CHECK','hud','Dialogue portrait holds its picture when the speaker moves away','talk to a moving bot'],
   ['DONE','hud','Hull, score and computer windows disappear: the sweep in sg-agegate-js was hiding #sg-hud; fixed in b320, the sweep now skips the HUD','when it happens paste /hudcheck'],
   ['CHECK','hud','Mothership sentence window on desktop (it was still on the hidden list)','/mslesson reveal'],
@@ -41599,10 +41626,16 @@ M.add({ id:'social', admin:0, tr:'Notlar, sohbet, s\u0131n\u0131f', title:'Atlas
   ['DONE','field','Stuck word asteroids removed; layered floating text spaced; sky drawing errors','b292'],
   ['DONE','hud','Radar on top of the HUD; window widths; mothership sentence above the definition box','b283\u2013b285'],
   ['DONE','world','One owner for the world height (station and camera jumps)','b227'],
+  ['CHECK','class','b393: students wait for the teacher to let them in (requests in the teacher panel, LET IN / DECLINE); the class owner sets what co-teachers may do','run the class approval SQL, then join from a second account and let it in from /teach'],
   ['OPEN','launch','Host the fonts ourselves, so player addresses are not sent to Google','b388: run /fontpack, upload the fonts folder from the zip beside index.html, reload, then /csp fonts should list nothing'],
   ['CHECK','launch','Accounts and live play for 16 and over: an under-16 choice on the welcome screen blocks accounts (b387), the shared field, presence and multiplayer chat (b389)','/consent change to under 16 on a test device: no sign-in, no other pilots'],
   ['OPEN','database','Badge upload fails with 409 on every try (likely the badges table is empty) and rpc/eid_bind returns 404','/manage, ROZETLER, SEED DEFAULTS, reload, check the Doctor; eid_bind still open'],
-  ['CHECK','database','Create class failed: gen_random_bytes not found, the function search path leaves out the extensions schema','run the b390 SQL, then create a class in /teach']];
+  ['CHECK','database','Create class failed: gen_random_bytes not found, the function search path leaves out the extensions schema','run the b390 SQL, then create a class in /teach'],
+  ['CHECK','safety','Class students shared the asteroid field with everyone: the class room name was never read; b391 puts the field and presence on a class channel','two accounts in one class and one outside: only classmates see each other on the field'],
+  ['CHECK','safety','Class chat, pilot positions and party now use the class room on the multiplayer channel (b392)','in a class /mp shows room class-CODE; someone outside sees no chat or ship'],
+  ['OPEN','safety','Class channels can be joined by anyone who has the class code (the database functions were read in b392 and all check the caller)','needs private live channels with a server rule, after the class test'],
+  ['CHECK','feature','Friends button in flight with a request count, and an optional starter-system quest to make a friend','signed in: desktop button above the radar; follow the card in the starter system; /friendquest reset'],
+  ['OPEN','feature','Add friend from the click-and-hold pilot menu: see whether it exists and works','paste /uifind SGFRIENDS']]];
   var NAMES=[
   ['Co-pilot bubble','#sg-cp · cpSay · hook copilot-bubble','main script, SG40_COPILOT'],
   ['Repeat prompt','SGREPEAT · /repeat','sg-repeat-js'],
@@ -42287,6 +42320,107 @@ P.reg('boxmove','move a HUD box up or down on this device: /boxmove · list · c
   }catch(e){ clearInterval(reg); } },500);
 } catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('fontpack: '+e); } })();
 </script>
-<!--SG:APPEND-->
+<script id="sg-capsules-js">
+/*SG_CAPSULES (b391): the timeline system. Every event of the timeline panel (window.TLE) sits as a capsule on a line of eras across the world, oldest on the left. Fly close and press K: the existing panel opens on that event (its own button #tl-fab, then its own bubble). Opened capsules are remembered (sg_tlcaps). /capsules reports.*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  // ===== EDIT ME: the system that holds the line, and the theme colours (same as the panel) =====
+  var SYS='texttime';
+  var COL={ language:'#6ee7ff', state:'#ffd24d', war:'#ff7a7a', culture:'#c3a6ff', science:'#5ef2c8', everyday:'#ffa95c' };
+  var C=window.SGCAPSULES={ list:[], opened:{}, near:null, draws:0, err:'' }, built='';
+  try{ C.opened=JSON.parse(localStorage.getItem('sg_tlcaps')||'{}')||{}; }catch(e){}
+  var here=function(){ try{ var S=g('S'), I=g('INT'), G=g('G'); return !!(S&&S.on&&S.state==='play'&&S.sys&&S.sys.id===SYS&&!(I&&I.id)&&!(G&&G.ph)); }catch(e){ return false; } };
+  function layout(S){ var E=(window.TLE||[]).slice().sort(function(a,b){ return a.y-b.y; }), key=E.length+':'+S.W+'x'+S.H; if(key===built) return; built=key; var n=Math.max(1,E.length-1);
+    C.list=E.map(function(e,i){ var u=E.length>1?i/n:0.5; return { e:e, x:S.W*(0.1+0.8*u), y:S.H*0.5+Math.sin(u*9.4)*S.H*0.14+(i%2?60:-60), first:!i||E[i-1].era!==e.era }; }); }
+  function open(k){ var e=k.e; try{ var K=g('K'); if(K) Object.keys(K).forEach(function(n){ K[n]=0; }); }catch(x){}
+    var fab=document.getElementById('tl-fab'); if(!fab){ C.err='timeline button not found'; return; } fab.click();
+    setTimeout(function(){ try{ var ns=document.querySelectorAll('#tl-body .tl-n'); for(var i=0;i<ns.length;i++){ if(ns[i].getAttribute('data-id')===e.id){ ns[i].dispatchEvent(new MouseEvent('click',{ bubbles:true })); break; } } }catch(x){ C.err=String(x); } },260);
+    if(!C.opened[e.id]){ C.opened[e.id]=Date.now(); try{ localStorage.setItem('sg_tlcaps',JSON.stringify(C.opened)); }catch(x){} try{ var S=g('S'); S.dust+=3; S.score+=50; }catch(x){} } }
+  function tick(){ try{ if(!here()){ C.near=null; return; } var S=g('S'), sh=S.ship; layout(S); var best=null, bd=75; C.list.forEach(function(k){ var d=Math.hypot(k.x-sh.x,k.y-sh.y); if(d<bd){ bd=d; best=k; } }); C.near=best; }catch(e){ C.err=String(e); } }
+  function pill(c,x,y,w,h){ var r=h/2; c.beginPath(); c.moveTo(x-w/2+r,y-r); c.lineTo(x+w/2-r,y-r); c.arc(x+w/2-r,y,r,-1.571,1.571); c.lineTo(x-w/2+r,y+r); c.arc(x-w/2+r,y,r,1.571,4.712); c.closePath(); }
+  function draw(c){ try{ if(!here()||!C.list.length) return; var S=g('S'), t=S.t||0; C.draws++; c.save(); c.textAlign='center'; c.textBaseline='middle';
+    c.strokeStyle='rgba(255,255,255,.22)'; c.lineWidth=2; c.setLineDash([6,10]); c.lineDashOffset=-t*14; c.beginPath(); C.list.forEach(function(k,i){ if(i) c.lineTo(k.x,k.y); else c.moveTo(k.x,k.y); }); c.stroke(); c.setLineDash([]);
+    C.list.forEach(function(k,i){ if(k.x<S.cx-220||k.x>S.cx+S.VW+220||k.y<S.cy-160||k.y>S.cy+S.VH+160) return; var e=k.e, col=COL[e.th]||'#ffffff', seen=!!C.opened[e.id], near=C.near===k, y=k.y+Math.sin(t*1.4+i)*4;
+      pill(c,k.x,y,82,40); c.fillStyle=seen?'rgba(22,34,40,.96)':'rgba(10,12,20,.9)'; c.fill(); c.lineWidth=near?3.5:seen?2.4:1.6; c.strokeStyle=col; c.shadowColor=col; c.shadowBlur=near?18:seen?10:4; c.stroke(); c.shadowBlur=0;
+      c.font='18px sans-serif'; c.fillStyle='#fff'; c.fillText(e.em||'\u25c6',k.x-22,y+1); c.font='700 11px "Share Tech Mono",monospace'; c.fillStyle=col; c.fillText(String(e.yl||e.y),k.x+12,y+1);
+      if(seen){ c.fillStyle=col; c.beginPath(); c.arc(k.x+36,y-18,5,0,6.283); c.fill(); }
+      if(k.first){ c.font='700 14px Orbitron,sans-serif'; c.fillStyle='rgba(255,255,255,.75)'; c.fillText(String(e.era||''),k.x,y-40); }
+      if(near){ c.font='700 12px "Share Tech Mono",monospace'; c.fillStyle='#fff'; c.fillText(String(e.who||''),k.x,y+36); c.fillStyle='#ffd76a'; c.fillText('[K] a\u00e7 \u00b7 open',k.x,y+52); } });
+    c.restore(); }catch(e){ try{ c.restore(); }catch(e2){} C.err=String(e); } }
+  function ptr(c){ try{ if(!here()||!C.list.length) return; var S=g('S'), sh=S.ship, P=g('sgPtr'), best=null, bd=1e9; C.list.forEach(function(k){ if(C.opened[k.e.id]) return; var d=Math.hypot(k.x-sh.x,k.y-sh.y); if(d<bd){ bd=d; best=k; } }); if(P&&best) P(c,best.x,best.y,COL[best.e.th]||'#ffd76a',String(best.e.yl||'kaps\u00fcl'),false); }catch(e){} }
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.tick||!E.draw||!E.ui||!E.key||!E.cmd){ if(++tries>160) clearInterval(reg); return; } clearInterval(reg);
+    E.tick('capsules',tick,{ order:76 }); E.draw('capsules',draw,{ always:false, order:45 }); E.ui('capsules-ptr',ptr,{ order:28 });
+    E.key('capsules-k',['KeyK'],function(e){ try{ if(!here()||!C.near||g('TK')) return; e.preventDefault(); e.stopImmediatePropagation(); open(C.near); }catch(x){ C.err=String(x); } },{ order:2, claim:true });
+    E.cmd('capsules',{ h:'/capsules | go | reset : the timeline capsules', run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x==='go'){ if(!E.can('*')) return 'Admin only.'; var CT=g('CATEGORIES')||[], i=CT.findIndex(function(c){ return c.id===SYS; }); if(i<0) return 'no system '+SYS; g('sgLoad')(i,{}); return 'warping to '+CT[i].name; } if(x==='reset'){ C.opened={}; try{ localStorage.removeItem('sg_tlcaps'); }catch(e){} return 'capsules reset'; } return 'timeline events '+((window.TLE||[]).length)+' \u00b7 capsules '+C.list.length+' \u00b7 opened '+Object.keys(C.opened).length+' \u00b7 '+(here()?'in the timeline system':'fly to '+((((g('CATEGORIES')||[]).filter(function(c){ return c.id===SYS; })[0])||{}).name||SYS)+' (admins: /capsules go)')+' \u00b7 drawn '+C.draws+(C.err?' \u00b7 err '+C.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('capsules: '+e); } })();
+</script>
+<script id="sg-friendquest-js">
+/*SG_FRIENDQUEST (b392): (1) a friends button in flight with the number of waiting requests (desktop, above the radar). (2) An optional quest in the starter system: open the friends panel, send or receive a request, have a friend. It gates nothing; the X hides it. Uses the existing panel (SGFRIENDSUI) and list (SGFRIENDS). Signed-in players only. /friendquest | reset.*/
+(function(){ 'use strict'; try {
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var Q=window.SGFRIENDQUEST={ st:{}, step:0, err:'' };
+  try{ Q.st=JSON.parse(localStorage.getItem('sg_frquest')||'{}')||{}; }catch(e){}
+  var save=function(){ try{ localStorage.setItem('sg_frquest',JSON.stringify(Q.st)); }catch(e){} };
+  // ===== EDIT ME: quest lines [Turkish, English, what to do] and the reward =====
+  var REWARD=50, LINES={
+    1:['Arkada\u015flar\u0131n\u0131 a\u00e7.','Open your friends.','Tap this card, or ARKADA\u015eLAR in the pause menu. Your name#tag is at the top.'],
+    2:['Arkada\u015fl\u0131k iste\u011fi g\u00f6nder.','Send a friend request.','Type a pilot\u2019s name, press ARA, then EKLE \u00b7 ADD. The pilots list shows who is near.'],
+    3:['\u0130ste\u011fin g\u00f6nderildi.','Your request is on its way.','Wait for them to accept.'],
+    4:['\u0130ste\u011fi kabul et.','Accept the request.','Someone asked you: press KABUL \u00b7 ACCEPT.'] };
+  var css=document.createElement('style'); css.id='sg-frq-css'; css.textContent='#sg-frbtn{position:fixed;right:10px;bottom:220px;z-index:14;display:none;width:40px;height:40px;border-radius:50%;background:rgba(6,14,20,.86);border:1.5px solid #6ee7ff;color:#fff;font-size:18px;align-items:center;justify-content:center;cursor:pointer}#sg-frbtn.on{display:flex}#sg-frbtn b{position:absolute;right:-4px;top:-4px;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:#ffb347;color:#1a0d00;font:700 10px sans-serif;text-align:center;display:none}body.tch #sg-frbtn{display:none!important}#sg-frq{position:fixed;left:50%;top:156px;transform:translateX(-50%);z-index:21;display:none;width:min(420px,calc(100vw - 20px));box-sizing:border-box;padding:7px 34px 8px 12px;background:rgba(6,14,20,.9);border:1px solid #6ee7ff;color:#fff;font:12px "Share Tech Mono",monospace;cursor:pointer}#sg-frq.on{display:block}#sg-frq small{display:block;color:#ffb347}#sg-frq span{display:block;color:#a8e8c6;margin-top:2px}#sg-frq i{position:absolute;right:6px;top:4px;font-style:normal;padding:2px 7px;border:1px solid #6b7380}'; document.head.appendChild(css);
+  var btn=document.createElement('div'); btn.id='sg-frbtn'; btn.title='Arkada\u015flar \u00b7 friends'; btn.innerHTML='\ud83d\udc65<b></b>'; document.body.appendChild(btn);
+  var card=document.createElement('div'); card.id='sg-frq'; document.body.appendChild(card);
+  function openFriends(){ try{ if(window.SGFRIENDSUI) SGFRIENDSUI.open(); else window.SGENG.run('friends'); }catch(e){ Q.err=String(e); } }
+  [btn,card].forEach(function(el){ el.addEventListener('pointerdown',function(e){ e.stopPropagation(); }); });
+  btn.addEventListener('click',function(e){ e.stopPropagation(); openFriends(); });
+  card.addEventListener('click',function(e){ e.stopPropagation(); if(e.target.getAttribute&&e.target.getAttribute('data-x')){ Q.st.hide=1; save(); card.classList.remove('on'); return; } openFriends(); });
+  var learn=function(tr,en){ try{ var pb=g('phrasebook'), id='custom_frq_'+Math.abs(g('hashStr')(tr)); if(pb&&!pb.some(function(x){ return x.defId===id; })) g('addToPhrasebook')(id,'Arkada\u015f',tr,en,'combo'); }catch(e){} };
+  var last='';
+  function tick(){ try{ var S=g('S'), I=g('INT'), play=!!(S&&S.on&&S.state==='play'&&!(I&&I.id)), signed=!!(window.SGACCT&&SGACCT.user), FR=window.SGFRIENDS;
+    btn.classList.toggle('on',play&&signed&&!!FR);
+    if(!FR||!signed){ card.classList.remove('on'); return; }
+    var L=FR.list(), inc=L.filter(function(x){ return x.incoming; }).length, has=L.some(function(x){ return x.status==='accepted'; }), out=L.some(function(x){ return x.status==='pending'&&!x.incoming; });
+    var b=btn.querySelector('b'); b.textContent=inc>9?'9+':String(inc); b.style.display=inc?'block':'none';
+    var panel=document.getElementById('sg-frd'); if(!Q.st.opened&&!Q.st.done&&panel&&panel.classList.contains('open')){ Q.st.opened=1; save(); }
+    if(has&&!Q.st.done){ Q.st.done=1; save(); if(Q.st.opened&&S){ S.dust+=REWARD; learn('Art\u0131k arkada\u015f\u0131z!','We are friends now!'); try{ g('toast')('<b>\ud83d\udc65 Art\u0131k arkada\u015f\u0131z!</b> \u00b7 we are friends now \u00b7 +'+REWARD+' \u2726'); g('speak')('Art\u0131k arkada\u015f\u0131z!'); }catch(e){} } }
+    var step=inc?4:!Q.st.opened?1:out?3:2; Q.step=Q.st.done?0:step;
+    var show=play&&!Q.st.done&&!Q.st.hide&&S.sys&&S.sys.id==='starter'&&!(panel&&panel.classList.contains('open'));
+    card.classList.toggle('on',!!show); if(!show) return;
+    var T=LINES[step], key=String(step); if(key!==last){ last=key; card.innerHTML='<i data-x="1">\u2715</i><b>\ud83d\udc65 '+T[0]+'</b><small>'+T[1]+'</small><span>'+T[2]+'</span>'; learn(T[0],T[1]); try{ g('speak')(T[0]); }catch(e){} } }catch(e){ Q.err=String(e); } }
+  setInterval(tick,1000);
+  var tries=0, reg=setInterval(function(){ try{ var E=window.SGENG; if(!E||!E.cmd){ if(++tries>120) clearInterval(reg); return; } clearInterval(reg); try{ E.saves.register('friend quest',['sg_frquest']); }catch(e){}
+    E.cmd('friendquest',{ h:'/friendquest | reset : the make-a-friend quest in the starter system', run:function(a){ var x=Array.isArray(a)?a[0]:String(a||'').split(/\s+/)[0]; if(x==='reset'){ Q.st={}; last=''; save(); return 'friend quest reset (fly in the starter system, signed in)'; } return 'friend quest '+(Q.st.done?'done':Q.st.hide?'hidden (/friendquest reset)':'step '+(Q.step||1)+' of 4')+(Q.err?' \u00b7 err '+Q.err:''); } });
+  }catch(e){ clearInterval(reg); } },500);
+} catch(e){ (window.SGX=window.SGX||{err:[]}).err.push('friendquest: '+e); } })();
+</script>
+<script id="sg-classmore-js">
+/*SG_CLASSMORE (b393): teacher approval to join a class, and what co-teachers may do (set by the main teacher). Adds two sections to the /teach dashboard. The database enforces both (b393 SQL: trigger class_members_gate, functions class_may, class_ask, class_admin, class_admit, class_settings). Without that SQL, joining works as before.*/
+(function(){ 'use strict'; try {
+  var top=window.SGCLASSTOP; if(!top||!top.rpc) return;
+  var g=function(n){ try{ return window.SGAPI&&SGAPI.get?SGAPI.get(n):undefined; }catch(e){ return undefined; } };
+  var M=window.SGCLASSGATE={ waiting:null, seen:{}, err:'' }, KEY='sg_classwait', raw=top.rpc;
+  try{ M.waiting=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]; }); };
+  var note=function(t){ try{ window.SGENG.chat.sys('🎓 '+t); }catch(e){} try{ var f=g('toast'); if(f) f('<b>🎓</b> '+esc(t)); }catch(e){} };
+  var setWait=function(w){ M.waiting=w; try{ if(w) localStorage.setItem(KEY,JSON.stringify(w)); else localStorage.removeItem(KEY); }catch(e){} };
+  var WAIT='Öğretmeninin onayı bekleniyor · your teacher has to let you in.';
+  M.ask=function(code){ return raw('class_ask',{ p_code:code }).then(function(r){ if(r&&r.pending){ setWait({ code:r.code, name:r.name, at:Date.now() }); note(r.name+': '+WAIT); return true; } return false; }, function(e){ if(/could not find|does not exist|schema cache/i.test(String(e&&e.message))) return false; throw e; }); };
+  top.rpc=function(fn,body){ if(fn==='class_join_multi') return M.ask(body&&body.p_code).then(function(w){ if(w) throw new Error(WAIT); return raw(fn,body); }); return raw(fn,body); };
+  setInterval(function(){ var w=M.waiting; if(!w||!top.jwt()) return; if(Date.now()-(w.at||0)>7*864e5){ setWait(null); return; } raw('class_mine',{}).then(function(j){ var L=(j&&j.members)||((j&&j.member)?[j.member]:[]); if(!L.some(function(c){ return c&&c.code===w.code; })) return; setWait(null); note('Sınıftasın · you are in '+w.name+'. If it is not the active class: /class switch '+w.code); try{ window.SGCLASS.refresh(); }catch(e){} }).catch(function(e){ M.err=String(e); }); },30000);
+  setInterval(function(){ var C=window.SGCLASS; if(!C||!C.teacher||!top.jwt()) return; (C.my||[]).slice(0,5).forEach(function(c){ raw('class_admin',{ p_class:c.id }).then(function(a){ var n=((a&&a.pending)||[]).length; if(n>(M.seen[c.id]||0)) note(n+' öğrenci bekliyor · waiting to join '+c.name+' (/teach)'); M.seen[c.id]=n; }).catch(function(){}); }); },60000);
+  var PERMS=[['words','add and delete words'],['announce','send announcements'],['admit','let students in'],['remove','remove students']];
+  var hide=function(n){ if(n) n.style.display='none'; };
+  function render(el,box,cls,a){ var p=a.perms||{}, pend=a.pending||[], h='';
+    if(a.owner||p.admit) h+='<div class="sec">BEKLEYENLER · WAITING TO JOIN ('+pend.length+')</div><div style="padding:0 14px 8px">'+(pend.map(function(s){ return '<div style="display:flex;gap:8px;padding:3px 0"><b style="flex:1">'+esc(s.callsign||'?')+'#'+esc(s.tag||'')+'</b><span class="k" data-cm="yes" data-u="'+esc(s.user_id)+'">KABUL · LET IN</span><span class="k" data-cm="no" data-u="'+esc(s.user_id)+'">RED · DECLINE</span></div>'; }).join('')||'<span style="color:#8fd9b4">nobody</span>')+'</div>';
+    if(a.owner) h+='<div class="sec">KATILIM · JOINING AND CO-TEACHERS</div><div style="padding:0 14px 10px"><label style="display:block"><input type="checkbox" data-cmk="approve"'+(a.approve?' checked':'')+'> students wait for a teacher to let them in</label><div style="margin-top:6px;color:#ffb347">co-teachers may:</div>'+PERMS.map(function(q){ return '<label style="display:inline-block;margin-right:12px"><input type="checkbox" data-cmk="'+q[0]+'"'+(p[q[0]]?' checked':'')+'> '+q[1]+'</label>'; }).join('')+'<div style="margin-top:6px"><span class="k" data-cm="save">KAYDET · SAVE</span></div></div>';
+    else h+='<div class="sec">YARDIMCI ÖĞRETMEN · CO-TEACHER</div><div style="padding:0 14px 10px;color:#8fd9b4">the main teacher sets the class rules and what you may do: '+(PERMS.filter(function(q){ return p[q[0]]; }).map(function(q){ return q[1]; }).join(', ')||'view only')+'</div>';
+    box.setAttribute('data-class',cls); box.innerHTML=h;
+    if(!a.owner){ var rb=el.querySelector('[data-a=rules]'); if(rb){ hide(rb.parentNode); hide(rb.parentNode.previousElementSibling); } if(!p.announce){ var ab=el.querySelector('[data-a=ann]'); if(ab){ hide(ab.parentNode); hide(ab.parentNode.previousElementSibling); } } if(!p.remove) [].forEach.call(el.querySelectorAll('[data-kick]'),hide); } }
+  function onClick(e){ var el=this, b=e.target.closest&&e.target.closest('[data-cm]'); if(!b) return; var box=b.closest('[data-cmbox]'), cls=box&&box.getAttribute('data-class'); if(!cls) return; var v=b.getAttribute('data-cm'), job;
+    if(v==='save'){ var perms={}, ap=true; [].forEach.call(box.querySelectorAll('[data-cmk]'),function(i){ var k=i.getAttribute('data-cmk'); if(k==='approve') ap=i.checked; else perms[k]=i.checked; }); job=raw('class_settings',{ p_class:cls, p_approve:ap, p_perms:perms }); }
+    else job=raw('class_admit',{ p_class:cls, p_user:b.getAttribute('data-u'), p_ok:v==='yes' });
+    job.then(function(){ if(v==='save') note('Saved.'); var r=el.querySelector('[data-a=re]'); if(r) r.click(); }).catch(function(x){ note('Failed: '+(x&&x.message||x)); }); }
+  M
 </body>
 </html>
